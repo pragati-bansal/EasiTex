@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <rect x="48" y="48" width="1184" height="624" stroke="#111111" stroke-width="2" fill="#FAF9F6"/>
+  <line x1="48" y1="116" x2="1232" y2="116" stroke="#D8D4C8" stroke-width="1.5"/>
+  <text x="80" y="90" font-family="Georgia, serif" font-size="22" letter-spacing="3" fill="#111111">MARKETS &amp; TRADE · VERIFIED SOURCING SHIFTS</text>
+  <text x="1010" y="90" font-family="monospace" font-size="18" fill="#555555">FIG. 06 / MARKETS</text>
+
+  <!-- Editorial Line Graph -->
+  <rect x="96" y="176" width="1088" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <line x1="160" y1="520" x2="1120" y2="520" stroke="#111111" stroke-width="2"/>
+  <line x1="160" y1="240" x2="160" y2="520" stroke="#111111" stroke-width="2"/>
+  <line x1="160" y1="426" x2="1120" y2="426" stroke="#E2E0D8" stroke-dasharray="4 4"/>
+  <line x1="160" y1="332" x2="1120" y2="332" stroke="#E2E0D8" stroke-dasharray="4 4"/>
+
+  <polyline points="160,480 350,455 540,400 730,340 920,290 1100,250" stroke="#14532D" stroke-width="4" fill="none"/>
+  <polyline points="160,420 350,430 540,438 730,452 920,470 1100,486" stroke="#888888" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+
+  <text x="160" y="558" font-family="monospace" font-size="15" fill="#555555">2022</text>
+  <text x="350" y="558" font-family="monospace" font-size="15" fill="#555555">2023</text>
+  <text x="540" y="558" font-family="monospace" font-size="15" fill="#555555">2024</text>
+  <text x="730" y="558" font-family="monospace" font-size="15" fill="#555555">2025</text>
+  <text x="920" y="558" font-family="monospace" font-size="15" fill="#555555">2026</text>
+  <text x="1080" y="558" font-family="monospace" font-size="15" fill="#555555">2027E</text>
+
+  <text x="200" y="232" font-family="Georgia, serif" font-size="24" fill="#111111">EU &amp; UK Apparel Contract Allocation Index</text>
+  <text x="760" y="232" font-family="sans-serif" font-size="15" fill="#14532D">── Verified Low-Carbon &amp; DPP-Ready Mills</text>
+  <text x="760" y="260" font-family="sans-serif" font-size="15" fill="#666666">- - - Unverified Commodity Suppliers</text>
+</svg>

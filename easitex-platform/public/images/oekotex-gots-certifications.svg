@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <rect x="48" y="48" width="1184" height="624" stroke="#111111" stroke-width="2" fill="#FAF9F6"/>
+  <line x1="48" y1="116" x2="1232" y2="116" stroke="#D8D4C8" stroke-width="1.5"/>
+  <text x="80" y="90" font-family="Georgia, serif" font-size="22" letter-spacing="3" fill="#1E3A8A">CERTIFICATION MATRIX · CHAIN OF CUSTODY</text>
+  <text x="1030" y="90" font-family="monospace" font-size="18" fill="#555555">FIG. 03 / AUDIT</text>
+
+  <!-- Three Editorial Seals / Columns -->
+  <rect x="96" y="176" width="336" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="264" cy="280" r="64" stroke="#14532D" stroke-width="3" fill="#FAF9F6"/>
+  <text x="264" y="288" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="bold" fill="#14532D">GOTS</text>
+  <line x1="128" y1="382" x2="400" y2="382" stroke="#E2E0D8" stroke-width="1.5"/>
+  <text x="264" y="422" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#111111">Organic Fibre Custody</text>
+  <text x="264" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">Transaction Certificates (TC)</text>
+  <text x="264" y="488" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">Gin-to-Garment Mass Balance</text>
+  <text x="264" y="556" text-anchor="middle" font-family="monospace" font-size="14" fill="#14532D">VERSION 7.0</text>
+
+  <rect x="472" y="176" width="336" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="640" cy="280" r="64" stroke="#1E3A8A" stroke-width="3" fill="#FAF9F6"/>
+  <text x="640" y="288" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#1E3A8A">OEKO-TEX</text>
+  <line x1="504" y1="382" x2="776" y2="382" stroke="#E2E0D8" stroke-width="1.5"/>
+  <text x="640" y="422" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#111111">STeP &amp; Standard 100</text>
+  <text x="640" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">Finished Article Limit Testing</text>
+  <text x="640" y="488" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">PFAS &amp; Restricted Substances</text>
+  <text x="640" y="556" text-anchor="middle" font-family="monospace" font-size="14" fill="#1E3A8A">MODULAR AUDIT</text>
+
+  <rect x="848" y="176" width="336" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <circle cx="1016" cy="280" r="64" stroke="#111111" stroke-width="3" fill="#FAF9F6"/>
+  <text x="1016" y="288" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="bold" fill="#111111">ZDHC</text>
+  <line x1="880" y1="382" x2="1152" y2="382" stroke="#E2E0D8" stroke-width="1.5"/>
+  <text x="1016" y="422" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#111111">MRSL Chemical Gate</text>
+  <text x="1016" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">InCheck Dye Formulation Logs</text>
+  <text x="1016" y="488" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555555">ClearStream Wastewater Tests</text>
+  <text x="1016" y="556" text-anchor="middle" font-family="monospace" font-size="14" fill="#111111">MRSL v3.1</text>
+</svg>

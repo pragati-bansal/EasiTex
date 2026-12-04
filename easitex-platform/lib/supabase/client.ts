@@ -1,0 +1,1 @@
+export { getBrowserClient } from '../supabase';

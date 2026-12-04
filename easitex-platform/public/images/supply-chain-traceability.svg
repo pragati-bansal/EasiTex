@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <rect x="48" y="48" width="1184" height="624" stroke="#111111" stroke-width="2" fill="#FAF9F6"/>
+  <line x1="48" y1="116" x2="1232" y2="116" stroke="#D8D4C8" stroke-width="1.5"/>
+  <text x="80" y="90" font-family="Georgia, serif" font-size="22" letter-spacing="3" fill="#1E3A8A">TRACEABILITY ARCHITECTURE · ISOTOPIC &amp; ERP</text>
+  <text x="1020" y="90" font-family="monospace" font-size="18" fill="#555555">FIG. 05 / TECH</text>
+
+  <!-- Spectral Curve -->
+  <rect x="96" y="176" width="600" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <text x="128" y="218" font-family="Georgia, serif" font-size="22" fill="#111111">NIR &amp; Stable Isotope Signature</text>
+  <line x1="128" y1="242" x2="664" y2="242" stroke="#E2E0D8"/>
+  <path d="M136 510 C190 508, 220 340, 265 345 C305 350, 325 480, 370 465 C415 450, 440 270, 490 278 C535 286, 560 475, 650 495" stroke="#14532D" stroke-width="3.5" fill="none"/>
+  <path d="M136 525 C195 520, 235 420, 280 422 C330 424, 360 500, 410 492 C455 484, 480 360, 525 365 C570 370, 600 495, 650 510" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <line x1="128" y1="536" x2="664" y2="536" stroke="#111111" stroke-width="1.5"/>
+  <text x="128" y="572" font-family="monospace" font-size="14" fill="#14532D">── δ¹⁸O / δ²H Regional Fingerprint (Gujarat / Maharashtra)</text>
+
+  <!-- Lot Graph -->
+  <rect x="736" y="176" width="448" height="430" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <text x="768" y="218" font-family="Georgia, serif" font-size="22" fill="#111111">ERP Mass-Balance Graph</text>
+  <line x1="768" y1="242" x2="1152" y2="242" stroke="#E2E0D8"/>
+
+  <circle cx="828" cy="320" r="24" fill="#111111"/>
+  <text x="828" y="326" text-anchor="middle" font-family="monospace" font-size="14" fill="#FFFFFF">GIN</text>
+  <line x1="852" y1="320" x2="936" y2="320" stroke="#111111" stroke-width="2"/>
+  <circle cx="960" cy="320" r="24" fill="#14532D"/>
+  <text x="960" y="326" text-anchor="middle" font-family="monospace" font-size="14" fill="#FFFFFF">SPN</text>
+  <line x1="984" y1="320" x2="1068" y2="320" stroke="#111111" stroke-width="2"/>
+  <circle cx="1092" cy="320" r="24" fill="#1E3A8A"/>
+  <text x="1092" y="326" text-anchor="middle" font-family="monospace" font-size="14" fill="#FFFFFF">DYE</text>
+
+  <text x="768" y="408" font-family="sans-serif" font-size="15" fill="#333333">• Input bale weight reconciled to yarn cones</text>
+  <text x="768" y="446" font-family="sans-serif" font-size="15" fill="#333333">• Automated waste-factor anomaly alerts</text>
+  <text x="768" y="484" font-family="sans-serif" font-size="15" fill="#333333">• Cryptographic hash linked to customs invoice</text>
+  <text x="768" y="548" font-family="monospace" font-size="14" fill="#1E3A8A">VERIFY STATUS: 99.4% LOT RECONCILIATION</text>
+</svg>

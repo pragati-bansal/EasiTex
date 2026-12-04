@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <rect x="48" y="48" width="1184" height="624" stroke="#111111" stroke-width="2" fill="#FAF9F6"/>
+  <line x1="48" y1="116" x2="1232" y2="116" stroke="#D8D4C8" stroke-width="1.5"/>
+  <text x="80" y="90" font-family="Georgia, serif" font-size="22" letter-spacing="3" fill="#14532D">THERMAL DECARBONIZATION · TIRUPPUR &amp; SURAT CLUSTERS</text>
+  <text x="1030" y="90" font-family="monospace" font-size="18" fill="#555555">FIG. 02 / ENERGY</text>
+
+  <!-- Chart Axes -->
+  <line x1="120" y1="560" x2="760" y2="560" stroke="#111111" stroke-width="2"/>
+  <line x1="120" y1="190" x2="120" y2="560" stroke="#111111" stroke-width="2"/>
+  <line x1="120" y1="468" x2="760" y2="468" stroke="#E2E0D8" stroke-dasharray="4 4"/>
+  <line x1="120" y1="376" x2="760" y2="376" stroke="#E2E0D8" stroke-dasharray="4 4"/>
+  <line x1="120" y1="284" x2="760" y2="284" stroke="#E2E0D8" stroke-dasharray="4 4"/>
+
+  <!-- Bars -->
+  <rect x="170" y="230" width="90" height="330" fill="#333333"/>
+  <text x="172" y="215" font-family="monospace" font-size="16" fill="#111111">5.8 tCO₂</text>
+  <text x="165" y="592" font-family="sans-serif" font-size="15" fill="#333333">Coal Boiler</text>
+
+  <rect x="330" y="340" width="90" height="220" fill="#1E3A8A"/>
+  <text x="332" y="325" font-family="monospace" font-size="16" fill="#1E3A8A">3.7 tCO₂</text>
+  <text x="318" y="592" font-family="sans-serif" font-size="15" fill="#333333">Heat Recovery</text>
+
+  <rect x="490" y="425" width="90" height="135" fill="#14532D"/>
+  <text x="492" y="410" font-family="monospace" font-size="16" fill="#14532D">2.1 tCO₂</text>
+  <text x="482" y="592" font-family="sans-serif" font-size="15" fill="#333333">Solar + Biomass</text>
+
+  <rect x="640" y="478" width="90" height="82" fill="#166534"/>
+  <text x="642" y="463" font-family="monospace" font-size="16" fill="#14532D">1.3 tCO₂</text>
+  <text x="630" y="592" font-family="sans-serif" font-size="15" fill="#333333">Hybrid ZLD</text>
+
+  <!-- Right Editorial Stat Cards -->
+  <rect x="820" y="185" width="350" height="115" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <text x="846" y="222" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#555555">TIRUPPUR SOLAR WIND POOLING</text>
+  <text x="846" y="272" font-family="Georgia, serif" font-size="38" fill="#14532D">68% Renewable</text>
+
+  <rect x="820" y="325" width="350" height="115" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <text x="846" y="362" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#555555">EFFLUENT WATER RECOVERY</text>
+  <text x="846" y="412" font-family="Georgia, serif" font-size="38" fill="#1E3A8A">94.5% ZLD Loop</text>
+
+  <rect x="820" y="465" width="350" height="115" fill="#111111"/>
+  <text x="846" y="502" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#D8D4C8">STEAM HEAT EXCHANGERS</text>
+  <text x="846" y="552" font-family="Georgia, serif" font-size="36" fill="#FAF9F6">22% Fuel Drop</text>
+</svg>
