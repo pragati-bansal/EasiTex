@@ -82,9 +82,9 @@ export default function IndustryApplications() {
 
   return (
     <div>
-      {/* Horizontal Segment Selector Tabs */}
+      {/* Horizontal Segment Selector Tabs (Scrollable on Mobile/Tablet) */}
       <div
-        className="flex flex-wrap border-b border-rule"
+        className="no-scrollbar flex overflow-x-auto border-b border-rule"
         role="tablist"
         aria-label="Global industry applications"
       >
@@ -97,7 +97,7 @@ export default function IndustryApplications() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveId(seg.id)}
-              className={`border-b-2 px-4 py-3 text-left text-xs font-semibold tracking-micro uppercase transition-colors sm:px-5 ${
+              className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-left text-xs font-semibold tracking-micro uppercase transition-colors sm:px-5 ${
                 active
                   ? 'border-forest bg-sagemist text-forest'
                   : 'border-transparent text-muted hover:text-ink'

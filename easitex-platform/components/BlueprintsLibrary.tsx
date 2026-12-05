@@ -8,7 +8,7 @@ import { validateInquiry } from '@/lib/validation';
 
 const INITIAL: FormState = { ok: false, message: '' };
 const inputCls =
-  'w-full border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none';
+  'min-h-[44px] w-full border border-rule bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none';
 
 function SubmitUnlockButton() {
   const { pending } = useFormStatus();
@@ -16,7 +16,7 @@ function SubmitUnlockButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full bg-forest px-5 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink disabled:opacity-60"
+      className="min-h-[44px] w-full bg-forest px-5 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink disabled:opacity-60"
     >
       {pending ? 'Unlocking Blueprint…' : 'Unlock & Download Blueprint'}
     </button>
@@ -74,11 +74,11 @@ export default function BlueprintsLibrary({ blueprints }: { blueprints: Blueprin
 
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {blueprints.map((bp) => (
           <article
             key={bp.id}
-            className="flex flex-col border border-rule bg-paper p-7 transition-colors hover:border-forest"
+            className="flex h-full flex-col border border-rule bg-paper p-6 transition-colors hover:border-forest sm:p-7"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="border border-forest/25 bg-sagemist px-2.5 py-0.5 text-[10px] font-semibold tracking-micro uppercase text-forest">
@@ -109,9 +109,11 @@ export default function BlueprintsLibrary({ blueprints }: { blueprints: Blueprin
                 setLocalErrors({});
                 setActiveBlueprint(bp);
               }}
-              className="mt-6 border border-forest bg-ivory px-4 py-2.5 text-xs font-semibold tracking-micro uppercase text-forest transition-colors hover:bg-forest hover:text-white"
+              className="mt-auto pt-4"
             >
-              Download Blueprint →
+              <span className="flex min-h-[44px] w-full items-center justify-center border border-forest bg-ivory px-4 py-2.5 text-xs font-semibold tracking-micro uppercase text-forest transition-colors hover:bg-forest hover:text-white">
+                Download Blueprint →
+              </span>
             </button>
           </article>
         ))}

@@ -74,16 +74,20 @@ export default function ComplianceDashboardPreview() {
   const active = LOTS.find((l) => l.lotId === selectedId) ?? LOTS[0];
 
   return (
-    <div className="border border-rule bg-paper">
+    <div className="overflow-hidden border border-rule bg-paper">
       {/* Window Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule bg-ivory px-5 py-3.5 sm:px-7">
+      <div className="flex flex-col gap-3 border-b border-rule bg-ivory px-4 py-3.5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 bg-forest" aria-hidden="true" />
+          <span className="h-2.5 w-2.5 shrink-0 bg-forest" aria-hidden="true" />
           <p className="text-[11px] font-semibold tracking-micro uppercase text-ink">
             EasiTex Compliance Intelligence Console · Live Lot Readiness Preview
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Select sample production lot">
+        <div
+          className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:pb-0"
+          role="tablist"
+          aria-label="Select sample production lot"
+        >
           {LOTS.map((lot) => {
             const isSelected = lot.lotId === active.lotId;
             return (
@@ -93,7 +97,7 @@ export default function ComplianceDashboardPreview() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedId(lot.lotId)}
-                className={`border px-3 py-1 text-[11px] font-semibold tracking-micro uppercase transition-colors ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap border px-3 py-1.5 text-[11px] font-semibold tracking-micro uppercase transition-colors lg:min-h-[32px] lg:py-1 ${
                   isSelected
                     ? 'border-forest bg-forest text-white'
                     : 'border-rule bg-paper text-charcoal hover:border-ink'
@@ -107,9 +111,9 @@ export default function ComplianceDashboardPreview() {
       </div>
 
       {/* Main Dashboard Body */}
-      <div className="grid gap-0 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-0 lg:grid-cols-[1.15fr_1fr]">
         {/* Left: Lot Summary & Readiness Metrics */}
-        <div className="border-b border-rule p-6 sm:p-8 lg:border-b-0 lg:border-r">
+        <div className="min-w-0 border-b border-rule p-5 sm:p-8 lg:border-b-0 lg:border-r">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
@@ -157,13 +161,16 @@ export default function ComplianceDashboardPreview() {
         </div>
 
         {/* Right: Verification Checklist */}
-        <div className="p-6 sm:p-8">
+        <div className="min-w-0 p-5 sm:p-8">
           <p className="text-[11px] font-semibold tracking-micro uppercase text-muted">
             Automated Verification Audit Trail
           </p>
           <ul className="mt-4 divide-y divide-rule border-y border-rule">
             {active.checks.map((chk) => (
-              <li key={chk.label} className="flex items-center justify-between gap-4 py-3.5">
+              <li
+                key={chk.label}
+                className="flex flex-col items-start justify-between gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4"
+              >
                 <span className="text-sm font-medium text-ink">{chk.label}</span>
                 <span
                   className={`shrink-0 border px-2.5 py-0.5 text-[11px] font-semibold ${

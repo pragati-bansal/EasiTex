@@ -21,7 +21,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
 
   return (
     <div>
-      {/* Header + Category Tabs */}
+      {/* Header + Horizontally Scrollable Category Tabs */}
       <div className="border-b border-ink pb-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -46,7 +46,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
         </div>
 
         <div
-          className="mt-6 flex flex-wrap gap-2"
+          className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:pb-0"
           role="group"
           aria-label="Filter Knowledge Hub dispatches"
         >
@@ -58,7 +58,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelected(cat)}
-                className={`border px-3.5 py-1.5 text-xs font-semibold tracking-micro uppercase transition-colors ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap border px-3.5 py-2 text-xs font-semibold tracking-micro uppercase transition-colors lg:min-h-[36px] lg:py-1.5 ${
                   active
                     ? 'border-forest bg-forest text-white'
                     : 'border-rule bg-paper text-charcoal hover:border-ink'
@@ -73,31 +73,31 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
 
       {/* 1 Prominent Lead Article + 3 Recent Industry Dispatches */}
       {visible.length === 0 ? (
-        <div className="border-b border-rule bg-paper px-6 py-12 text-center">
+        <div className="border border-rule bg-paper px-6 py-12 text-center">
           <p className="font-serif text-xl text-ink">No published dispatches in {selected} yet.</p>
           <button
             type="button"
             onClick={() => setSelected('All')}
-            className="mt-3 text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
+            className="mt-3 min-h-[44px] text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
           >
             Show All Dispatches
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
+        <div className="mt-8 grid grid-cols-1 gap-8 border border-ink/15 bg-paper p-5 sm:p-8 lg:grid-cols-[1.35fr_1fr]">
           {/* Lead Article */}
           {lead && (
-            <article className="lg:border-r lg:border-rule lg:pr-10">
+            <article className="min-w-0 lg:border-r lg:border-rule lg:pr-10">
               {leadCover && (
                 <Link
                   href={`/article/${lead.slug}`}
-                  className="mb-5 block overflow-hidden border border-rule bg-paper"
+                  className="mb-5 block aspect-[16/9] w-full overflow-hidden border border-rule bg-ivory"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={leadCover}
                     alt={lead.title}
-                    className="aspect-video w-full object-cover transition-transform duration-300 hover:scale-[1.01]"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.01]"
                     referrerPolicy="no-referrer"
                   />
                 </Link>
@@ -124,7 +124,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
           )}
 
           {/* 3 Recent Dispatches Separated by 1px Hairline Rules */}
-          <div className="flex flex-col divide-y divide-rule border-t border-rule lg:border-t-0">
+          <div className="flex min-w-0 flex-col divide-y divide-rule border-t border-rule lg:border-t-0">
             {dispatches.map((item, idx) => (
               <article key={item.id} className={idx === 0 ? 'pb-6 pt-6 lg:pt-0' : 'py-6'}>
                 <span className="text-[11px] font-semibold tracking-micro uppercase text-forest">

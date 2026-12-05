@@ -27,7 +27,7 @@ export default function ArchiveExplorer({
 
   return (
     <div>
-      <div className="border border-rule bg-paper p-5 sm:p-6">
+      <div className="border border-rule bg-paper p-4 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="w-full lg:max-w-md">
             <label htmlFor="hub-search" className="sr-only">
@@ -39,11 +39,15 @@ export default function ArchiveExplorer({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by keyword, regulation, tag, or author…"
-              className="w-full border border-rule bg-ivory px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:bg-paper focus:outline-none"
+              className="min-h-[44px] w-full border border-rule bg-ivory px-4 py-2.5 text-base text-ink placeholder:text-muted focus:border-forest focus:bg-paper focus:outline-none sm:text-sm"
             />
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          <div
+            className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:pb-0"
+            role="group"
+            aria-label="Filter by category"
+          >
             {(['All', ...CATEGORIES] as const).map((c) => {
               const active = category === c;
               return (
@@ -52,7 +56,7 @@ export default function ArchiveExplorer({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setCategory(c)}
-                  className={`border px-3 py-1.5 text-[11px] font-semibold tracking-micro uppercase transition-colors ${
+                  className={`min-h-[44px] shrink-0 whitespace-nowrap border px-3.5 py-2 text-[11px] font-semibold tracking-micro uppercase transition-colors lg:min-h-[36px] lg:py-1.5 ${
                     active
                       ? 'border-forest bg-forest text-white'
                       : 'border-rule bg-ivory text-charcoal hover:border-ink hover:text-ink'
@@ -71,7 +75,7 @@ export default function ArchiveExplorer({
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {results.map((a) => (
             <ArticleCard key={a.id} article={a} />
           ))}

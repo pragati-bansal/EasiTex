@@ -122,7 +122,7 @@ insert into public.articles (
   'Regulations',
   'Under Brussels’ Ecodesign for Sustainable Products Regulation, fiber composition, chemical conformance, and Tier-2 processing logs must travel with every garment lot. Leading mills in Tiruppur and Noida are building unified data ledgers now.',
   '<p>For decades, export compliance in India’s apparel clusters operated as an end-of-line paperwork exercise: a PDF test report emailed to a European buyer two weeks after shipment, alongside a customs invoice and a generic certificate of origin. Under the European Union’s Ecodesign for Sustainable Products Regulation (ESPR), that retrospective model is ending.</p><p>As the European Commission finalizes the delegated act for textiles—widely expected to anchor Digital Product Passport (DPP) requirements between 2027 and 2028—exporters shipping into Rotterdam, Hamburg, and Antwerp will be required to bind machine-readable sustainability records directly to each batch via QR or NFC data carriers.</p><h2>What the textile passport actually demands</h2><p>Contrary to early industry speculation, the passport does not require real-time IoT sensors on every loom. Instead, it enforces structured, verifiable disclosure across five core domains: exact fibre composition and recycled content share, country of ginning, spinning, and dyeing, restricted-substance compliance, durability metrics, and verified carbon intensity.</p><blockquote>“The bottleneck for Indian mills is rarely that the data doesn’t exist—it’s that the spinning lot number sits in ERP, the dye recipe sits in a dyehouse binder, and the OEKO-TEX certificate sits in a compliance manager’s inbox.”</blockquote><h2>Rewiring Tier-1 and Tier-2 handoffs</h2><p>In Tiruppur, vertical knitwear exporters supplying German and Nordic retailers have begun assigning persistent batch identifiers at the yarn-procurement stage. Rather than reconciling transaction certificates quarterly, compliance teams link incoming ginning declarations, ZDHC InCheck chemical logs, and wastewater treatment records to a single SKU lot ledger.</p>',
-  '/images/dpp-eu-passport.svg',
+  '/images/panoramic-looms.jpg',
   'Meera Subramanian',
   'EasiTex Brussels & Tiruppur Bureau',
   array['EU ESPR', 'Digital Product Passport', 'Exports', 'Traceability'],
@@ -137,7 +137,7 @@ insert into public.articles (
   'Sustainability',
   'Dyeing and finishing consume more than half of a textile mill’s thermal energy. Across Tamil Nadu and Gujarat, cluster operators are pairing wind-solar wheeling with heat exchangers to slash Scope 1 emissions.',
   '<p>Spinning mills in southern India have steadily shifted toward captive wind and solar electricity over the past decade, driven largely by industrial tariff economics. Yet for integrated textile exporters, the hardest emissions to abate sit in the dyehouse—where coal- and lignite-fired boilers generate low-to-medium pressure steam around the clock.</p><h2>Waste-heat recovery pays back fastest</h2><p>Engineering audits across 34 Zero Liquid Discharge (ZLD) processing units in Tiruppur and Erode indicate that effluent heat recovery remains the lowest-hanging capital intervention. Hot dye-bath discharge leaving jet dyeing machines at 85°C to 95°C can preheat incoming reverse-osmosis permeate water, cutting boiler fuel consumption by 18 to 22 percent.</p>',
-  '/images/indian-decarbonization.svg',
+  '/images/panoramic-cotton.jpg',
   'Rohan Deshmukh',
   'EasiTex Industrial Energy Desk',
   array['Decarbonization', 'Tiruppur', 'Surat', 'ZLD', 'Scope 1'],
@@ -152,7 +152,7 @@ insert into public.articles (
   'Certifications',
   'Audit fatigue is costing mid-sized Indian mills weeks of management capacity each quarter. Compliance leads are mapping overlapping chemical and custody evidence into one unified calendar.',
   '<p>A typical Indian vertical textile exporter supplying five international apparel brands now undergoes between twelve and eighteen compliance assessments a year. Separate auditors arrive to inspect GOTS organic fibre mass balance, OEKO-TEX Standard 100 and STeP modules, ZDHC wastewater tests, and buyer-specific Restricted Substance Lists (RSLs).</p><h2>Building a unified evidence matrix</h2><p>Rather than treating each certification as a standalone binder, top compliance teams are indexing laboratory tests and supplier declarations to a single canonical chemical and material register.</p>',
-  '/images/oekotex-gots-certifications.svg',
+  '/images/panoramic-inspection.jpg',
   'Ananya Krishnan',
   'EasiTex Compliance Desk',
   array['GOTS', 'OEKO-TEX', 'ZDHC', 'PFAS', 'Chain of Custody'],
@@ -261,4 +261,29 @@ create policy "admins read inquiries" on public.inquiries
 
 drop policy if exists "admins delete inquiries" on public.inquiries;
 create policy "admins delete inquiries" on public.inquiries
+  for delete to authenticated using (public.is_admin());
+
+-- ── Subscribers (email briefing subscriptions) ─────────────────────────
+create table if not exists public.subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null check (char_length(email) between 5 and 254),
+  source text not null default 'footer',
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists subscribers_email_uq
+  on public.subscribers (lower(email));
+
+alter table public.subscribers enable row level security;
+
+drop policy if exists "anyone can subscribe" on public.subscribers;
+create policy "anyone can subscribe" on public.subscribers
+  for insert to anon, authenticated with check (char_length(email) between 5 and 254);
+
+drop policy if exists "admins read subscribers" on public.subscribers;
+create policy "admins read subscribers" on public.subscribers
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists "admins delete subscribers" on public.subscribers;
+create policy "admins delete subscribers" on public.subscribers
   for delete to authenticated using (public.is_admin());

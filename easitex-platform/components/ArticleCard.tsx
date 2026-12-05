@@ -13,14 +13,17 @@ export default function ArticleCard({
   const cover = showImage ? safeMediaUrl(article.cover_image_url) : null;
 
   return (
-    <article className="flex flex-col border border-rule bg-paper transition-colors hover:border-forest">
+    <article className="flex h-full flex-col border border-rule bg-paper transition-colors hover:border-forest">
       {cover && (
-        <Link href={`/article/${article.slug}`} className="block overflow-hidden border-b border-rule bg-ivory">
+        <Link
+          href={`/article/${article.slug}`}
+          className="block aspect-[16/9] w-full overflow-hidden border-b border-rule bg-ivory"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={cover}
             alt={article.title}
-            className="aspect-video w-full object-cover transition-transform duration-300 hover:scale-[1.01]"
+            className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.01]"
             referrerPolicy="no-referrer"
           />
         </Link>

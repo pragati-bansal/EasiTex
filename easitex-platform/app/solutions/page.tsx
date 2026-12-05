@@ -13,28 +13,28 @@ export default function SolutionsPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="border-b border-rule bg-ivory py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <section className="border-b border-rule bg-ivory py-10 sm:py-14 lg:py-16">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
               EasiTex Enterprise Solutions
             </p>
-            <h1 className="mt-3 font-serif text-4xl font-bold leading-[1.1] tracking-editorial text-ink sm:text-5xl">
+            <h1 className="mt-3 font-serif text-3xl font-bold leading-[1.12] tracking-editorial text-ink sm:text-4xl lg:text-5xl">
               An integrated intelligence architecture for sustainable textile trade
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-charcoal">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal sm:text-lg">
               From raw cotton ginning and wet-processing dyehouses to European retail procurement, EasiTex connects regulatory compliance, lot traceability, and material verification into one verifiable system.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
               <Link
                 href="/compliance-saas"
-                className="bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white hover:bg-ink"
+                className="inline-flex min-h-[44px] items-center justify-center bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
               >
                 Explore Compliance SaaS
               </Link>
               <a
                 href="#demo"
-                className="border border-ink bg-paper px-6 py-3 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-sagemist"
+                className="inline-flex min-h-[44px] items-center justify-center border border-ink bg-paper px-6 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
               >
                 Request Enterprise Demo
               </a>
@@ -44,9 +44,9 @@ export default function SolutionsPage() {
       </section>
 
       {/* Traceability Section (#traceability) */}
-      <section id="traceability" className="border-b border-rule bg-paper py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+      <section id="traceability" className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 01 · Chain of Custody
@@ -57,8 +57,8 @@ export default function SolutionsPage() {
               <p className="mt-4 text-base leading-[1.7] text-charcoal">
                 Paper transaction certificates break down between ginning, spinning, and Tier-2 wet processing. EasiTex creates persistent lot graphs linking incoming bale provenance, spinning yield tolerances, dye-batch logs, and export invoices.
               </p>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="border border-rule bg-ivory p-5">
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="h-full border border-rule bg-ivory p-5">
                   <p className="text-xs font-semibold tracking-micro uppercase text-forest">
                     Mass-Balance Engine
                   </p>
@@ -66,7 +66,7 @@ export default function SolutionsPage() {
                     Flags impossible certified-yarn output ratios against blow-room and comber-noil waste bands automatically.
                   </p>
                 </div>
-                <div className="border border-rule bg-ivory p-5">
+                <div className="h-full border border-rule bg-ivory p-5">
                   <p className="text-xs font-semibold tracking-micro uppercase text-forest">
                     Forensic Spot-Checks
                   </p>
@@ -77,7 +77,7 @@ export default function SolutionsPage() {
               </div>
             </div>
 
-            <div className="border border-rule bg-sagemist p-7 sm:p-9">
+            <div className="border border-rule bg-sagemist p-6 sm:p-9">
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 Lot Custody Checkpoints
               </p>
@@ -113,8 +113,8 @@ export default function SolutionsPage() {
       </section>
 
       {/* Global Buyer & Sourcing Alignment (#sourcing) */}
-      <section id="sourcing" className="border-b border-rule bg-sage py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <section id="sourcing" className="border-b border-rule bg-sage py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
               02 · Enterprise Governance
@@ -122,13 +122,13 @@ export default function SolutionsPage() {
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
               Global Buyer &amp; Sourcing Alignment Across Tier-1 to Tier-3
             </h2>
-            <p className="mt-4 text-base leading-[1.7] text-ink/90">
+            <p className="mt-4 max-w-2xl text-base leading-[1.7] text-ink/90">
               European and UK retailers are consolidating vendor rosters around suppliers that can deliver auditable Scope 3, chemical conformance, and ESPR readiness. EasiTex standardizes supplier disclosures so sourcing teams evaluate every mill on comparable primary evidence.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <div className="border border-ink/15 bg-paper p-7">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="flex h-full flex-col border border-ink/15 bg-paper p-7">
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 Vendor Readiness Index
               </p>
@@ -139,7 +139,7 @@ export default function SolutionsPage() {
                 Compare renewable energy share, ZLD recovery rates, and DPP field completeness across nominated mills before contract allocation.
               </p>
             </div>
-            <div className="border border-ink/15 bg-paper p-7">
+            <div className="flex h-full flex-col border border-ink/15 bg-paper p-7">
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 Audit Consolidation
               </p>
@@ -150,7 +150,7 @@ export default function SolutionsPage() {
                 Eliminate duplicate laboratory testing across overlapping REACH, OEKO-TEX, and private brand RSL thresholds.
               </p>
             </div>
-            <div className="border border-ink/15 bg-paper p-7">
+            <div className="flex h-full flex-col border border-ink/15 bg-paper p-7">
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 CSDDD &amp; Scope 3 Proof
               </p>
@@ -166,8 +166,8 @@ export default function SolutionsPage() {
       </section>
 
       {/* Interactive Console Preview */}
-      <section className="border-b border-rule bg-ivory py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <section className="border-b border-rule bg-ivory py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
@@ -189,8 +189,8 @@ export default function SolutionsPage() {
       </section>
 
       {/* Demo CTA */}
-      <section id="demo" className="bg-sagemist py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
+      <section id="demo" className="bg-sagemist py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-10">
           <div>
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
               Deploy EasiTex
@@ -198,11 +198,11 @@ export default function SolutionsPage() {
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink">
               Schedule a tailored architecture review
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-charcoal">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-charcoal">
               Share your mill clusters, product lines, and export destinations. Our team will demonstrate lot-level traceability, EU ESPR mapping, and supplier onboarding.
             </p>
           </div>
-          <div className="border border-rule bg-paper p-6 sm:p-8">
+          <div className="border border-rule bg-paper p-5 sm:p-8">
             <InquiryForm kind="demo" />
           </div>
         </div>

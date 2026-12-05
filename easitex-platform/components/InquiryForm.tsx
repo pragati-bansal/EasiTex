@@ -8,7 +8,7 @@ import { validateInquiry } from '@/lib/validation';
 
 const INITIAL: FormState = { ok: false, message: '' };
 const inputCls =
-  'w-full border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none';
+  'min-h-[44px] w-full border border-rule bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none';
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -16,7 +16,7 @@ function SubmitButton({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink disabled:opacity-60"
+      className="min-h-[44px] w-full bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink disabled:opacity-60 sm:w-auto"
     >
       {pending ? 'Submitting…' : label}
     </button>
@@ -67,7 +67,7 @@ export default function InquiryForm({
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
       {kind === 'demo' && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${kind}-name`} className="mb-1 block text-[11px] font-semibold tracking-micro uppercase text-ink">
               Full Name
@@ -110,13 +110,13 @@ export default function InquiryForm({
             rows={3}
             defaultValue={defaultMessage}
             placeholder="e.g., EU Digital Product Passport readiness, ZDHC MRSL inventory, or GOTS audit consolidation."
-            className={inputCls}
+            className="min-h-[96px] w-full border border-rule bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none"
           />
           <Err k="message" />
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <SubmitButton label={kind === 'demo' ? 'Book Compliance Demo' : 'Subscribe to Briefings'} />
         {state.message && !state.ok && (
           <p role="alert" className="text-xs font-medium text-red-700">

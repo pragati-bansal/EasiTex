@@ -41,65 +41,69 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   const categorySlug = categoryToSlug(article.category);
 
   return (
-    <div className="bg-white">
-      <article className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-8 sm:pt-12">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <Link href="/" className="hover:text-ink hover:underline">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/knowledge-hub" className="hover:text-ink hover:underline">
-            Knowledge Hub
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/category/${categorySlug}`} className="font-semibold text-forest hover:underline">
-            {article.category}
-          </Link>
-        </nav>
+    <div className="bg-paper">
+      <article className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+        <div className="mx-auto max-w-[68ch]">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <Link href="/" className="hover:text-ink hover:underline">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/knowledge-hub" className="hover:text-ink hover:underline">
+              Knowledge Hub
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/category/${categorySlug}`} className="font-semibold text-forest hover:underline">
+              {article.category}
+            </Link>
+          </nav>
 
-        {/* Article Header */}
-        <header className="mx-auto max-w-[68ch]">
-          <Link
-            href={`/category/${categorySlug}`}
-            className="inline-block border border-forest/25 bg-sagemist px-3 py-1 text-[11px] font-semibold tracking-micro uppercase text-forest hover:bg-sage"
-          >
-            {article.category}
-          </Link>
-          <h1 className="mt-4 font-serif text-3xl font-bold leading-[1.12] tracking-editorial text-slateink sm:text-4xl lg:text-[2.7rem]">
-            {article.title}
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-charcoal sm:text-xl">{article.summary}</p>
+          {/* Article Header */}
+          <header>
+            <Link
+              href={`/category/${categorySlug}`}
+              className="inline-block border border-forest/25 bg-sagemist px-3 py-1 text-[11px] font-semibold tracking-micro uppercase text-forest hover:bg-sage"
+            >
+              {article.category}
+            </Link>
+            <h1 className="mt-4 font-serif text-3xl font-bold leading-[1.12] tracking-editorial text-ink sm:text-4xl lg:text-5xl">
+              {article.title}
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-charcoal sm:text-lg">
+              {article.summary}
+            </p>
 
-          <div className="my-7 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-4 text-xs text-muted">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-slateink">By {article.author_name}</span>
-              {article.source_attribution && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{article.source_attribution}</span>
-                </>
-              )}
-              <span aria-hidden="true">·</span>
-              <time dateTime={article.published_at ?? undefined}>
-                {formatDate(article.published_at)}
-              </time>
-              <span aria-hidden="true">·</span>
-              <span>{article.read_time_minutes} min read</span>
+            <div className="my-7 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-4 text-xs text-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-semibold text-ink">By {article.author_name}</span>
+                {article.source_attribution && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{article.source_attribution}</span>
+                  </>
+                )}
+                <span aria-hidden="true">·</span>
+                <time dateTime={article.published_at ?? undefined}>
+                  {formatDate(article.published_at)}
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>{article.read_time_minutes} min read</span>
+              </div>
+              <ShareButton title={article.title} />
             </div>
-            <ShareButton title={article.title} />
-          </div>
-        </header>
+          </header>
+        </div>
 
-        {/* Cover Image */}
+        {/* Responsive 16:9 Cover Image */}
         {cover && (
-          <figure className="mx-auto mb-10 max-w-3xl">
-            <div className="overflow-hidden rounded-xl border border-rule bg-white">
+          <figure className="mx-auto mb-10 max-w-4xl">
+            <div className="aspect-[16/9] w-full overflow-hidden border border-rule bg-ivory">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={cover}
                 alt={article.title}
-                className="aspect-video w-full object-cover"
+                className="h-full w-full object-cover"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -112,7 +116,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         )}
 
         {/* Sanitized Prose Body */}
-        <div className="mx-auto max-w-[68ch]">
+        <div className="mx-auto max-w-[68ch] text-base leading-relaxed sm:text-lg">
           <SafeHtml html={article.content} />
 
           {/* Topic Tags */}
@@ -126,7 +130,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                   <li key={tag}>
                     <Link
                       href={`/knowledge-hub?q=${encodeURIComponent(tag)}`}
-                      className="inline-block rounded-full border border-rule bg-white px-3.5 py-1 text-xs font-medium text-charcoal transition-colors hover:border-forest hover:text-forest"
+                      className="inline-flex min-h-[36px] items-center border border-rule bg-ivory px-3.5 py-1 text-xs font-medium text-charcoal transition-colors hover:border-forest hover:text-forest"
                     >
                       {tag}
                     </Link>
@@ -140,20 +144,20 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
       {/* Related Articles */}
       {related.length > 0 && (
-        <section className="border-t border-rule bg-sagemist py-14 sm:py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <section className="border-t border-rule bg-sagemist py-12 sm:py-16 lg:py-20">
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h2 className="font-serif text-2xl font-bold tracking-editorial text-ink">
+              <h2 className="font-serif text-2xl font-bold tracking-editorial text-ink sm:text-3xl">
                 More in {article.category}
               </h2>
               <Link
                 href="/knowledge-hub"
-                className="text-sm font-semibold text-ink hover:underline"
+                className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
               >
                 Browse Knowledge Hub →
               </Link>
             </div>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {related.map((r) => (
                 <ArticleCard key={r.id} article={r} />
               ))}

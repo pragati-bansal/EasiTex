@@ -49,7 +49,7 @@ const slugify = (s: string) =>
     .slice(0, 120);
 
 const fieldCls =
-  'w-full border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none';
+  'min-h-[44px] w-full border border-rule bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none sm:text-sm';
 
 export default function AdminClient() {
   const router = useRouter();
@@ -255,7 +255,7 @@ export default function AdminClient() {
 
   if (!ready) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-muted sm:px-8">
+      <div className="mx-auto max-w-[1320px] px-4 py-12 text-sm text-muted sm:px-6 sm:py-16 lg:px-10">
         Loading Editorial Desk…
       </div>
     );
@@ -263,80 +263,86 @@ export default function AdminClient() {
 
   if (!sb) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-8">
-        <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-          Editorial Desk Setup
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold text-ink">Connect Supabase</h1>
-        <p className="mt-4 text-sm leading-relaxed text-charcoal">
-          Add <code className="border border-rule bg-newsprint px-1.5 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-          <code className="border border-rule bg-newsprint px-1.5 py-0.5">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{' '}
-          <code className="border border-rule bg-newsprint px-1.5 py-0.5">.env.local</code>, run{' '}
-          <code className="border border-rule bg-newsprint px-1.5 py-0.5">supabase/schema.sql</code> in the Supabase SQL Editor, and restart the dev server.
-        </p>
+      <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+        <div className="max-w-2xl border border-rule bg-paper p-6 sm:p-8">
+          <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+            Editorial Desk Setup
+          </p>
+          <h1 className="mt-2 font-serif text-3xl font-bold text-ink sm:text-4xl">Connect Supabase</h1>
+          <p className="mt-4 text-sm leading-relaxed text-charcoal">
+            Add <code className="border border-rule bg-ivory px-1.5 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+            <code className="border border-rule bg-ivory px-1.5 py-0.5">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{' '}
+            <code className="border border-rule bg-ivory px-1.5 py-0.5">.env.local</code>, run{' '}
+            <code className="border border-rule bg-ivory px-1.5 py-0.5">supabase/schema.sql</code> in the Supabase SQL Editor, and restart the dev server.
+          </p>
+        </div>
       </div>
     );
   }
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 sm:px-8">
-        <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-          EasiTex Newsroom
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold text-ink">Editorial Sign In</h1>
-        <form onSubmit={signIn} className="mt-6 grid gap-4 border border-rule bg-white p-6">
-          <div>
-            <label htmlFor="a-email" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
-              Email
-            </label>
-            <input id="a-email" name="email" type="email" required autoComplete="username" className={fieldCls} />
-          </div>
-          <div>
-            <label htmlFor="a-pw" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
-              Password
-            </label>
-            <input
-              id="a-pw"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className={fieldCls}
-            />
-          </div>
-          <button className="bg-ink px-6 py-3 text-xs font-semibold tracking-micro uppercase text-paper transition-colors hover:bg-forest">
-            Sign In to Desk
-          </button>
-          {notice && (
-            <p role="alert" className="text-xs text-red-700">
-              {notice.text}
-            </p>
-          )}
-        </form>
+      <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+        <div className="mx-auto max-w-md">
+          <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+            EasiTex Newsroom
+          </p>
+          <h1 className="mt-2 font-serif text-3xl font-bold text-ink sm:text-4xl">Editorial Sign In</h1>
+          <form onSubmit={signIn} className="mt-6 grid gap-4 border border-rule bg-paper p-6">
+            <div>
+              <label htmlFor="a-email" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                Email
+              </label>
+              <input id="a-email" name="email" type="email" required autoComplete="username" className={fieldCls} />
+            </div>
+            <div>
+              <label htmlFor="a-pw" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                Password
+              </label>
+              <input
+                id="a-pw"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className={fieldCls}
+              />
+            </div>
+            <button className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold tracking-micro uppercase text-paper transition-colors hover:bg-forest">
+              Sign In to Desk
+            </button>
+            {notice && (
+              <p role="alert" className="text-xs text-red-700">
+                {notice.text}
+              </p>
+            )}
+          </form>
+        </div>
       </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 sm:px-8">
-        <h1 className="font-serif text-3xl font-bold text-ink">No Publishing Access</h1>
-        <p className="mt-4 text-sm leading-relaxed text-charcoal">
-          Your Supabase account is authenticated, but its user ID is not registered in <code className="border border-rule bg-newsprint px-1.5 py-0.5">public.admins</code>.
-        </p>
-        <button
-          onClick={signOut}
-          className="mt-6 border border-ink px-5 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-ink hover:text-paper"
-        >
-          Sign Out
-        </button>
+      <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+        <div className="max-w-xl border border-rule bg-paper p-6 sm:p-8">
+          <h1 className="font-serif text-3xl font-bold text-ink">No Publishing Access</h1>
+          <p className="mt-4 text-sm leading-relaxed text-charcoal">
+            Your Supabase account is authenticated, but its user ID is not registered in <code className="border border-rule bg-ivory px-1.5 py-0.5">public.admins</code>.
+          </p>
+          <button
+            onClick={signOut}
+            className="mt-6 min-h-[44px] border border-ink px-5 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-ink hover:text-paper"
+          >
+            Sign Out
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink pb-5">
         <div>
           <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">

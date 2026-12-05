@@ -31,7 +31,6 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
 
   const sb = getServerClient();
   if (!sb) {
-    // Graceful demo mode when Supabase credentials are not yet configured
     return {
       ok: true,
       message:
@@ -43,6 +42,31 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
     };
   }
 
+  if (kind === 'newsletter') {
+    const { error } = await sb.from('subscribers').insert({
+      email: input.email.toLowerCase(),
+      source: 'web',
+    });
+
+    if (error?.code === '23505') {
+      return {
+        ok: true,
+        message: 'You are already subscribed to EasiTex briefings. Thank you.',
+      };
+    }
+    if (error) {
+      return {
+        ok: false,
+        message: 'Could not save your subscription right now. Please try again in a moment.',
+      };
+    }
+
+    return {
+      ok: true,
+      message: 'You are subscribed. Look for our next textile intelligence dispatch.',
+    };
+  }
+
   const { error } = await sb.from('inquiries').insert({
     kind,
     name: input.name || null,
@@ -51,12 +75,6 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
     message: input.message || null,
   });
 
-  if (error?.code === '23505') {
-    return {
-      ok: true,
-      message: 'You are already subscribed to EasiTex briefings. Thank you.',
-    };
-  }
   if (error) {
     return {
       ok: false,
@@ -69,8 +87,6 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
     message:
       kind === 'demo'
         ? 'Request received. Our compliance engineering team will reach out within one business day.'
-        : kind === 'blueprint'
-          ? 'Access granted. Your blueprint checklist is ready to download.'
-          : 'You are subscribed. Look for our next textile intelligence dispatch.',
+        : 'Access granted. Your blueprint checklist is ready to download.',
   };
 }

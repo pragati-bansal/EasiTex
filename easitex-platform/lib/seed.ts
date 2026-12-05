@@ -21,7 +21,7 @@ export const SEED_ARTICLES: Article[] = [
   <li><strong>Supplier gap closure:</strong> Auditing Tier-2 wet-processing job workers six months ahead of buyer onboarding deadlines.</li>
 </ul>
 <p>Exporters who treat the DPP strictly as a software purchase often stall when Tier-2 dyehouses cannot verify chemical formulations. Mills that standardize lot-level record keeping first report cutting buyer audit preparation time by nearly half—positioning themselves to capture consolidated order books as European brands trim non-compliant vendors.</p>`,
-    cover_image_url: '/images/dpp-eu-passport.svg',
+    cover_image_url: '/images/panoramic-looms.jpg',
     category: 'Regulations',
     author_name: 'Meera Subramanian',
     source_attribution: 'EasiTex Brussels & Tiruppur Bureau',
@@ -49,7 +49,7 @@ export const SEED_ARTICLES: Article[] = [
   <li><strong>Sub-metering steam headers:</strong> Identifying condensate return losses in stenter frames before sizing new renewable boilers.</li>
 </ul>
 <p>For CFOs weighing capital expenditure, the math increasingly favors early action: verified Scope 1 and Scope 2 reductions below 2.2 tonnes CO₂e per tonne of finished fabric are already unlocking preferred-vendor pricing and longer contract tenors with UK and EU apparel groups.</p>`,
-    cover_image_url: '/images/indian-decarbonization.svg',
+    cover_image_url: '/images/panoramic-cotton.jpg',
     category: 'Sustainability',
     author_name: 'Rohan Deshmukh',
     source_attribution: 'EasiTex Industrial Energy Desk',
@@ -74,7 +74,7 @@ export const SEED_ARTICLES: Article[] = [
 <h2>Strictest-limit testing eliminates duplication</h2>
 <p>By cross-walking European REACH Annex XVII limits, OEKO-TEX limit values, and individual brand RSL thresholds—particularly for ortho-phthalates, arylamines, and total organic fluorine—mills can run one composite laboratory test against the strictest limit rather than commissioning three redundant lab panels per colorway.</p>
 <p>The result is not just lower testing spend; it creates an auditable digital trail ready for third-party verification under upcoming EU green-claims enforcement.</p>`,
-    cover_image_url: '/images/oekotex-gots-certifications.svg',
+    cover_image_url: '/images/panoramic-inspection.jpg',
     category: 'Certifications',
     author_name: 'Ananya Krishnan',
     source_attribution: 'EasiTex Compliance Desk',

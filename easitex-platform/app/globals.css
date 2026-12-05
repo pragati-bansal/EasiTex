@@ -7,10 +7,12 @@
     scroll-behavior: smooth;
     background-color: #FAF9F5;
     color: #18181B;
+    overflow-x: hidden;
   }
 
   body {
     @apply bg-ivory font-sans text-ink antialiased selection:bg-sage/60 selection:text-ink;
+    overflow-x: hidden;
   }
 
   h1,
@@ -23,6 +25,15 @@
   :target {
     scroll-margin-top: 5.5rem;
   }
+}
+
+/* Hide scrollbars on horizontally scrollable mobile filter strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Long-form editorial prose */
