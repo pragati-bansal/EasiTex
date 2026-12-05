@@ -3,7 +3,17 @@
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
-export default function LiveWireControls({ showWireLink = true }: { showWireLink?: boolean }) {
+export default function LiveWireControls({
+  showWireLink = true,
+  label = 'LIVE WIRE',
+  refreshLabel = 'Refresh Feed',
+  wireLinkLabel = 'Wire RSS (/rss-wire.xml) →',
+}: {
+  showWireLink?: boolean;
+  label?: string;
+  refreshLabel?: string;
+  wireLinkLabel?: string;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -14,13 +24,13 @@ export default function LiveWireControls({ showWireLink = true }: { showWireLink
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-micro uppercase">
-      <span className="inline-flex items-center gap-1.5 text-forest">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
-        LIVE WIRE
+    <div className="flex flex-wrap items-center gap-3.5 text-xs font-bold tracking-micro uppercase">
+      <span className="inline-flex items-center gap-2 text-[#14532D]">
+        <span className="inline-block h-2 w-2 rounded-full bg-[#14532D]" aria-hidden="true" />
+        {label}
       </span>
 
-      <span className="text-ink/20" aria-hidden="true">
+      <span className="text-[#18181B]/25" aria-hidden="true">
         /
       </span>
 
@@ -28,15 +38,15 @@ export default function LiveWireControls({ showWireLink = true }: { showWireLink
         type="button"
         onClick={refreshWire}
         disabled={isPending}
-        className="inline-flex min-h-[36px] items-center gap-1.5 border-b border-ink/30 py-1 text-ink transition-colors hover:border-forest hover:text-forest disabled:opacity-60"
+        className="inline-flex min-h-[34px] items-center gap-1.5 border-b border-[#18181B]/45 py-0.5 font-bold text-[#18181B] transition-colors hover:border-[#14532D] hover:text-[#14532D] disabled:opacity-60"
       >
         <svg
-          width="12"
-          height="12"
+          width="13"
+          height="13"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
           className={isPending ? 'animate-spin' : ''}
@@ -45,16 +55,16 @@ export default function LiveWireControls({ showWireLink = true }: { showWireLink
           <path d="M21 12a9 9 0 1 1-2.64-6.36" />
           <polyline points="21 3 21 9 15 9" />
         </svg>
-        {isPending ? 'Refreshing…' : 'Refresh Feed'}
+        {isPending ? 'Refreshing…' : refreshLabel}
       </button>
 
       {showWireLink && (
         <>
-          <span className="text-ink/20" aria-hidden="true">
+          <span className="text-[#18181B]/25" aria-hidden="true">
             /
           </span>
-          <a href="/rss-wire.xml" className="text-forest hover:underline">
-            Wire RSS (/rss-wire.xml) →
+          <a href="/rss-wire.xml" className="font-bold text-[#14532D] hover:underline">
+            {wireLinkLabel}
           </a>
         </>
       )}

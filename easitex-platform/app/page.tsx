@@ -1,21 +1,47 @@
 import Link from 'next/link';
 import ComplianceDashboardPreview from '@/components/ComplianceDashboardPreview';
-import ExternalNewsWire from '@/components/ExternalNewsWire';
 import FrontPageArticleActions from '@/components/FrontPageArticleActions';
 import IndustryApplications from '@/components/IndustryApplications';
 import InquiryForm from '@/components/InquiryForm';
+import LiveWireControls from '@/components/LiveWireControls';
 import MagazineKnowledgeHub from '@/components/MagazineKnowledgeHub';
 import WireImage from '@/components/WireImage';
-import { getExternalNews, getPublishedArticles } from '@/lib/articles';
-import { safeMediaUrl } from '@/lib/safe-url';
+import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
+import { formatTimeAgo } from '@/lib/format';
+import { safeHttpUrl } from '@/lib/safe-url';
+import { decodeHtmlEntities } from '@/lib/sanitize';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-const FALLBACK_COVERS = [
-  '/images/panoramic-looms.jpg',
-  '/images/panoramic-cotton.jpg',
-  '/images/panoramic-inspection.jpg',
+const COLLAGE_LEFT = [
+  {
+    src: '/images/panoramic-looms.jpg',
+    alt: 'Traditional wooden weaving loom crafting sustainable natural textile fabric',
+    caption: '01 LOOMS',
+    aspect: 'aspect-[4/5]',
+  },
+  {
+    src: '/images/panoramic-inspection.jpg',
+    alt: 'Textile quality specialist inspecting woven organic cotton yardage',
+    caption: '03 INSPECTION',
+    aspect: 'aspect-[4/3]',
+  },
+];
+
+const COLLAGE_RIGHT = [
+  {
+    src: '/images/panoramic-cotton.jpg',
+    alt: 'Raw organic cotton bolls arranged beside natural undyed yarn spools',
+    caption: '02 FIBRE',
+    aspect: 'aspect-[4/3]',
+  },
+  {
+    src: '/images/panoramic-mill.jpg',
+    alt: 'Modern solar-powered textile mill courtyard integrating renewable manufacturing',
+    caption: '04 MILL',
+    aspect: 'aspect-[4/5]',
+  },
 ];
 
 const POSITIONING_PILLARS = [
@@ -72,81 +98,126 @@ const PILOT_METRICS = [
 export default async function HomePage() {
   const [articles, wireItems] = await Promise.all([
     getPublishedArticles(),
-    getExternalNews(6),
+    getTextileWireNews(5),
   ]);
-  const topThreeDispatches = articles.slice(0, 3);
 
   return (
     <>
-      {/* 1. FIRST SCREEN (~100vh): CLEAN COMPACT HERO + UNIFIED 3-COLUMN DYNAMIC ARTICLES (#FAF9F5) */}
-      <section className="border-b border-rule bg-ivory pb-7 pt-5 sm:pb-9 sm:pt-6">
+      {/* 1. HERO + SPLIT EDITORIAL SHOWCASE: LEFT PHOTO COLLAGE + RIGHT LIVE WIRE (#FAF9F5) */}
+      <section className="border-b border-rule bg-ivory pb-10 pt-6 sm:pb-12 sm:pt-8">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          {/* Clean Compact Hero */}
-          <div className="mx-auto max-w-4xl pb-3 pt-2 text-center">
-            <h1 className="mx-auto max-w-4xl font-serif text-2xl font-bold leading-[1.08] tracking-editorial text-ink sm:text-3xl md:text-4xl lg:text-[3.15rem]">
+          {/* Clean Compact Hero with Breathable Editorial Leading */}
+          <div className="mx-auto max-w-4xl pb-4 pt-2 text-center">
+            <h1 className="mx-auto max-w-4xl font-serif text-2xl font-bold leading-[1.22] tracking-editorial text-ink sm:text-3xl md:text-4xl lg:text-[3.05rem]">
               Making the Textile Industry More Transparent, Compliant and Sustainable.
             </h1>
-            <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/solutions"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink/15 bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-[#111827] transition-colors hover:bg-forest hover:text-white sm:w-auto"
               >
-                EXPLORE EASITEX
+                Explore EasiTex
               </Link>
               <Link
                 href="#demo"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink bg-ivory px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist sm:w-auto"
               >
-                REQUEST DEMO
+                Request Demo
               </Link>
             </div>
           </div>
 
-          {/* Unified 3-Column Dynamic Article Showcase (Photo -> 1 Bold Headline -> Share & Bookmark Row) */}
-          {topThreeDispatches.length > 0 && (
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {topThreeDispatches.map((article, idx) => {
-                const cover =
-                  safeMediaUrl(article.cover_image_url) ??
-                  FALLBACK_COVERS[idx % FALLBACK_COVERS.length];
-                return (
-                  <article key={article.id} className="group flex h-full flex-col">
-                    <Link
-                      href={`/article/${article.slug}`}
-                      className="block aspect-[16/10] w-full overflow-hidden bg-newsprint"
-                    >
-                      <WireImage
-                        src={cover}
-                        fallbackSrc={FALLBACK_COVERS[idx % FALLBACK_COVERS.length]}
-                        alt={article.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </Link>
+          {/* 2-Column Editorial Spread: Left Asymmetric Collage + Right Real-Time Textile Headlines */}
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-8 border-t border-rule pt-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left Column (lg:col-span-5): Unboxed Asymmetric Textile Photo Mosaic */}
+            <div className="lg:col-span-5">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="flex flex-col gap-3">
+                  {COLLAGE_LEFT.map((tile) => (
+                    <figure key={tile.caption} className="group">
+                      <div className={`${tile.aspect} w-full overflow-hidden bg-newsprint`}>
+                        <WireImage
+                          src={tile.src}
+                          fallbackSrc="/images/panoramic-looms.jpg"
+                          alt={tile.alt}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                      <figcaption className="mt-1.5 text-[10px] font-semibold tracking-micro uppercase text-muted">
+                        {tile.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
 
-                    <h2 className="mt-3 font-serif text-base font-bold leading-snug tracking-editorial text-[#18181B] sm:text-lg">
-                      <Link
-                        href={`/article/${article.slug}`}
-                        className="transition-colors hover:text-[#14532D]"
-                      >
-                        {article.title}
-                      </Link>
-                    </h2>
-
-                    <div className="mt-auto">
-                      <FrontPageArticleActions slug={article.slug} title={article.title} />
-                    </div>
-                  </article>
-                );
-              })}
+                <div className="flex flex-col gap-3">
+                  {COLLAGE_RIGHT.map((tile) => (
+                    <figure key={tile.caption} className="group">
+                      <div className={`${tile.aspect} w-full overflow-hidden bg-newsprint`}>
+                        <WireImage
+                          src={tile.src}
+                          fallbackSrc="/images/panoramic-cotton.jpg"
+                          alt={tile.alt}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                      <figcaption className="mt-1.5 text-[10px] font-semibold tracking-micro uppercase text-muted">
+                        {tile.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* GLOBAL TEXTILE INDUSTRY WIRE (#FFFFFF) */}
-      <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <ExternalNewsWire items={wireItems} />
+            {/* Right Column (lg:col-span-7): Live Real-Time Textile Headlines */}
+            <div className="flex flex-col lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/20 pb-3.5">
+                <LiveWireControls
+                  label="LIVE TEXTILE INTELLIGENCE"
+                  refreshLabel="Refresh"
+                  wireLinkLabel="RSS Wire (/rss-wire.xml) →"
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col">
+                {wireItems.map((item) => {
+                  const href = safeHttpUrl(item.source_url);
+                  if (!href) return null;
+                  const cleanTitle = decodeHtmlEntities(item.title);
+                  const cleanSource = decodeHtmlEntities(item.source_name);
+
+                  return (
+                    <article
+                      key={item.id}
+                      className="border-b border-[#E2DFD7] py-4 first:pt-4 last:border-b-0 last:pb-0"
+                    >
+                      <p className="text-[10px] font-semibold tracking-micro uppercase text-muted">
+                        <span className="text-[#14532D]">{item.category}</span>
+                        {' • '}
+                        <span>{cleanSource}</span>
+                        {' • '}
+                        <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
+                      </p>
+
+                      <h2 className="mt-1.5 font-serif text-lg font-bold leading-snug tracking-editorial text-[#18181B] sm:text-xl">
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-[#14532D]"
+                        >
+                          {cleanTitle}
+                        </a>
+                      </h2>
+
+                      <FrontPageArticleActions externalUrl={href} title={cleanTitle} />
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

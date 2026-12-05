@@ -171,3 +171,8 @@ export async function getExternalNews(limit = 9): Promise<import('./types').Exte
 
   return SEED_EXTERNAL_NEWS.slice(0, limit);
 }
+
+/** Alias used by the Homepage live textile intelligence showcase. */
+export async function getTextileWireNews(limit = 5) {
+  return getExternalNews(limit);
+}
