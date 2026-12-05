@@ -7,7 +7,7 @@ export default function LiveWireControls({
   showWireLink = true,
   label = 'LIVE WIRE',
   refreshLabel = 'Refresh Feed',
-  wireLinkLabel = 'Wire RSS (/rss-wire.xml) →',
+  wireLinkLabel = 'LIVE FEED ↗',
 }: {
   showWireLink?: boolean;
   label?: string;
@@ -24,29 +24,27 @@ export default function LiveWireControls({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3.5 text-xs font-bold tracking-micro uppercase">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold tracking-micro uppercase">
       <span className="inline-flex items-center gap-2 text-[#14532D]">
-        <span className="inline-block h-2 w-2 rounded-full bg-[#14532D]" aria-hidden="true" />
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#14532D]" aria-hidden="true" />
         {label}
       </span>
 
-      <span className="text-[#18181B]/25" aria-hidden="true">
-        /
-      </span>
+      <span className="h-3 w-px bg-[#18181B]/15" aria-hidden="true" />
 
       <button
         type="button"
         onClick={refreshWire}
         disabled={isPending}
-        className="inline-flex min-h-[34px] items-center gap-1.5 border-b border-[#18181B]/45 py-0.5 font-bold text-[#18181B] transition-colors hover:border-[#14532D] hover:text-[#14532D] disabled:opacity-60"
+        className="inline-flex min-h-[32px] items-center gap-1.5 border-b border-[#18181B]/30 py-0.5 font-semibold text-[#18181B] transition-colors hover:border-[#14532D] hover:text-[#14532D] disabled:opacity-60"
       >
         <svg
-          width="13"
-          height="13"
+          width="12"
+          height="12"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.3"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
           className={isPending ? 'animate-spin' : ''}
@@ -60,10 +58,12 @@ export default function LiveWireControls({
 
       {showWireLink && (
         <>
-          <span className="text-[#18181B]/25" aria-hidden="true">
-            /
-          </span>
-          <a href="/rss-wire.xml" className="font-bold text-[#14532D] hover:underline">
+          <span className="h-3 w-px bg-[#18181B]/15" aria-hidden="true" />
+          <a
+            href="/rss-wire.xml"
+            aria-label="Subscribe to EasiTex Live Textile Wire RSS feed"
+            className="font-semibold text-[#14532D] transition-colors hover:text-[#18181B] hover:underline"
+          >
             {wireLinkLabel}
           </a>
         </>
