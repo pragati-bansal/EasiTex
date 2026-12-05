@@ -40,6 +40,27 @@ export interface Blueprint {
   published: boolean;
 }
 
+export const WIRE_CATEGORIES = [
+  'Regulations',
+  'Sustainability',
+  'Certifications',
+  'Textile Industry',
+] as const;
+
+export type WireCategory = (typeof WIRE_CATEGORIES)[number];
+
+export interface ExternalNewsItem {
+  id: string;
+  title: string;
+  source_name: string;
+  source_url: string;
+  category: WireCategory;
+  image_url?: string;
+  published_at: string;
+  is_approved: boolean;
+  created_at?: string;
+}
+
 export interface FormState {
   ok: boolean;
   message: string;

@@ -90,3 +90,14 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
         : 'Access granted. Your blueprint checklist is ready to download.',
   };
 }
+
+export async function revalidateEditorialPaths(slug?: string) {
+  const { revalidatePath } = await import('next/cache');
+  revalidatePath('/');
+  revalidatePath('/knowledge-hub');
+  revalidatePath('/rss.xml');
+  revalidatePath('/rss-wire.xml');
+  if (slug) {
+    revalidatePath(`/article/${slug}`);
+  }
+}

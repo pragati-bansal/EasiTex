@@ -1,5 +1,5 @@
 import { SITE } from './site';
-import type { Article } from './types';
+import type { Article, ExternalNewsItem } from './types';
 
 /** Escapes XML special characters and strips characters illegal in XML 1.0. */
 export function escapeXml(s: string): string {
@@ -36,12 +36,45 @@ export function buildRss(articles: Article[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>${escapeXml(`${SITE.name} — ${SITE.tagline}`)}</title>
-    <link>${escapeXml(SITE.url)}</link>
+    <title>${escapeXml(`${SITE.name} — Editorial Feed`)}</title>
+    <link>${escapeXml(SITE.url)}/knowledge-hub</link>
     <description>${escapeXml(SITE.description)}</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${escapeXml(SITE.url)}/rss.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
+`;
+}
+
+export function buildWireRss(externalItems: ExternalNewsItem[]): string {
+  const items = externalItems
+    .map((item) => {
+      const date = new Date(item.published_at).toUTCString();
+      const summary = `${item.category} dispatch curated by EasiTex from ${item.source_name}.`;
+
+      return `    <item>
+      <title>${escapeXml(item.title)}</title>
+      <link>${escapeXml(item.source_url)}</link>
+      <guid isPermaLink="true">${escapeXml(item.source_url)}</guid>
+      <pubDate>${date}</pubDate>
+      <category>${escapeXml(item.category)}</category>
+      <source url="${escapeXml(item.source_url)}">${escapeXml(item.source_name)}</source>
+      <description>${escapeXml(summary)}</description>
+    </item>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(`${SITE.name} — Global Textile Wire`)}</title>
+    <link>${escapeXml(SITE.url)}/knowledge-hub#textile-wire</link>
+    <description>${escapeXml('Curated global and Indian sustainable textile industry news wire aggregated by EasiTex.')}</description>
+    <language>en</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <atom:link href="${escapeXml(SITE.url)}/rss-wire.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>

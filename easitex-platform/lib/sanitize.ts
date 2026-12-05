@@ -101,14 +101,63 @@ export function sanitizeHtml(dirty: string): string {
   });
 }
 
-/** Strips all markup. Use for external text or plain excerpts. */
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  bull: '•',
+  middot: '·',
+  euro: '€',
+  pound: '£',
+  copy: '©',
+  reg: '®',
+  trade: '™',
+};
+
+function decodeEntitiesOnce(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (match, dec) => {
+      const code = Number.parseInt(dec, 10);
+      if (!Number.isFinite(code) || code < 0x09 || code > 0x10ffff) return match;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return match;
+      }
+    })
+    .replace(/&#x([0-9a-fA-F]+);/g, (match, hex) => {
+      const code = Number.parseInt(hex, 16);
+      if (!Number.isFinite(code) || code < 0x09 || code > 0x10ffff) return match;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return match;
+      }
+    })
+    .replace(/&([a-zA-Z]+);/g, (match, name) => NAMED_ENTITIES[name.toLowerCase()] ?? match);
+}
+
+/** Decodes named, decimal, and hexadecimal HTML entities (including double-encoded feeds). */
+export function decodeHtmlEntities(text: string): string {
+  if (!text) return '';
+  const once = decodeEntitiesOnce(text);
+  const twice = /&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/.test(once) ? decodeEntitiesOnce(once) : once;
+  return twice.replace(/\u00a0/g, ' ');
+}
+
+/** Strips all markup and decodes HTML entities. Use for external text or plain excerpts. */
 export function sanitizeText(dirty: string, max = 500): string {
   const clean = DOMPurify.sanitize(dirty, { ALLOWED_TAGS: [], KEEP_CONTENT: true });
-  const decoded = clean
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const decoded = decodeHtmlEntities(clean).replace(/\s+/g, ' ').trim();
   return decoded.length > max ? decoded.slice(0, max - 1) + '…' : decoded;
 }

@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ArchiveExplorer from '@/components/ArchiveExplorer';
-import { getPublishedArticles } from '@/lib/articles';
+import ExternalNewsWire from '@/components/ExternalNewsWire';
+import { getExternalNews, getPublishedArticles } from '@/lib/articles';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'Knowledge Hub',
   description:
-    'Searchable industry research library covering EU textile regulations, Indian mill decarbonization, certifications, and circular material science.',
+    'Searchable industry research library covering EU textile regulations, Indian mill decarbonization, certifications, circular material science, and the global textile wire.',
 };
 
 export default async function KnowledgeHubPage({
@@ -16,7 +18,10 @@ export default async function KnowledgeHubPage({
 }: {
   searchParams?: { q?: string };
 }) {
-  const articles = await getPublishedArticles();
+  const [articles, wireItems] = await Promise.all([
+    getPublishedArticles(),
+    getExternalNews(9),
+  ]);
   const initialQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
 
   return (
@@ -34,26 +39,32 @@ export default async function KnowledgeHubPage({
               Search verified dispatches across EU ESPR regulations, wet-processing decarbonization, certification matrices, and fibre traceability technology.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="/rss.xml"
-              className="inline-flex min-h-[44px] items-center border border-rule bg-paper px-4 py-2.5 text-xs font-semibold tracking-micro uppercase text-forest hover:border-forest"
-            >
-              RSS Feed (/rss.xml)
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-micro uppercase">
+            <a href="/rss.xml" className="text-forest hover:underline">
+              Editorial RSS (/rss.xml)
             </a>
-            <Link
-              href="/blueprints"
-              className="inline-flex min-h-[44px] items-center border border-ink bg-paper px-4 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-sagemist"
-            >
-              Compliance Blueprints →
+            <span className="text-rule">/</span>
+            <a href="/rss-wire.xml" className="text-forest hover:underline">
+              Wire RSS (/rss-wire.xml)
+            </a>
+            <span className="text-rule">/</span>
+            <Link href="/blueprints" className="text-ink hover:text-forest hover:underline">
+              Blueprints →
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="bg-sagemist py-12 sm:py-16 lg:py-20">
+      <section className="border-b border-ink/15 bg-sagemist py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <ArchiveExplorer articles={articles} initialQuery={initialQuery} />
+        </div>
+      </section>
+
+      {/* Curated Global Textile Industry Wire */}
+      <section id="textile-wire" className="bg-ivory py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <ExternalNewsWire items={wireItems} />
         </div>
       </section>
     </div>

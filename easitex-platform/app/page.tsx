@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import ComplianceDashboardPreview from '@/components/ComplianceDashboardPreview';
+import ExternalNewsWire from '@/components/ExternalNewsWire';
 import FrontPageArticleActions from '@/components/FrontPageArticleActions';
 import IndustryApplications from '@/components/IndustryApplications';
 import InquiryForm from '@/components/InquiryForm';
 import MagazineKnowledgeHub from '@/components/MagazineKnowledgeHub';
-import { getPublishedArticles } from '@/lib/articles';
+import WireImage from '@/components/WireImage';
+import { getExternalNews, getPublishedArticles } from '@/lib/articles';
 import { safeMediaUrl } from '@/lib/safe-url';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const FALLBACK_COVERS = [
   '/images/panoramic-looms.jpg',
@@ -67,7 +70,10 @@ const PILOT_METRICS = [
 ];
 
 export default async function HomePage() {
-  const articles = await getPublishedArticles();
+  const [articles, wireItems] = await Promise.all([
+    getPublishedArticles(),
+    getExternalNews(6),
+  ]);
   const topThreeDispatches = articles.slice(0, 3);
 
   return (
@@ -109,16 +115,15 @@ export default async function HomePage() {
                       href={`/article/${article.slug}`}
                       className="block aspect-[16/10] w-full overflow-hidden bg-newsprint"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <WireImage
                         src={cover}
+                        fallbackSrc={FALLBACK_COVERS[idx % FALLBACK_COVERS.length]}
                         alt={article.title}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                        referrerPolicy="no-referrer"
                       />
                     </Link>
 
-                    <h2 className="mt-3 line-clamp-2 font-serif text-lg font-bold leading-snug tracking-editorial text-[#18181B] sm:text-xl">
+                    <h2 className="mt-3 font-serif text-base font-bold leading-snug tracking-editorial text-[#18181B] sm:text-lg">
                       <Link
                         href={`/article/${article.slug}`}
                         className="transition-colors hover:text-[#14532D]"
@@ -135,6 +140,13 @@ export default async function HomePage() {
               })}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* GLOBAL TEXTILE INDUSTRY WIRE (#FFFFFF) */}
+      <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <ExternalNewsWire items={wireItems} />
         </div>
       </section>
 
@@ -402,7 +414,7 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <blockquote className="border-l-2 border-forest bg-paper p-6 sm:p-7">
+            <blockquote className="border-l-2 border-forest pl-6">
               <p className="font-serif text-lg italic leading-relaxed text-ink">
                 “Mapping yarn lot records directly to ZDHC chemical inventories and ESPR attributes cut our European buyer audit prep nearly in half.”
               </p>

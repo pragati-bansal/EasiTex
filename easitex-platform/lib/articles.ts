@@ -101,3 +101,73 @@ export async function getPublishedBlueprints() {
   }
   return SEED_BLUEPRINTS;
 }
+
+/**
+ * Fetches live textile wire items in real time (`cache: 'no-store'`, 5s per-feed timeout),
+ * merged with Supabase `external_news` rows (if configured), sorted newest-first.
+ * Falls back to SEED_EXTERNAL_NEWS only when offline and no Supabase rows exist.
+ */
+export async function getExternalNews(limit = 9): Promise<import('./types').ExternalNewsItem[]> {
+  const { SEED_EXTERNAL_NEWS } = await import('./seed');
+  const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
+  const { decodeHtmlEntities } = await import('./sanitize');
+
+  const [liveReport, dbRows] = await Promise.all([
+    aggregateTextileNews().catch(() => null),
+    (async () => {
+      const sb = getServerClient();
+      if (!sb) return [] as import('./types').ExternalNewsItem[];
+      const { data, error } = await sb
+        .from('external_news')
+        .select('*')
+        .eq('is_approved', true)
+        .order('published_at', { ascending: false })
+        .limit(limit * 3);
+      if (error || !data) return [] as import('./types').ExternalNewsItem[];
+      return data as import('./types').ExternalNewsItem[];
+    })(),
+  ]);
+
+  const seenUrls = new Set<string>();
+  const combined: import('./types').ExternalNewsItem[] = [];
+
+  dbRows.forEach((row) => {
+    const cleanTitle = decodeHtmlEntities(row.title);
+    const cleanSource = decodeHtmlEntities(row.source_name);
+    if (!seenUrls.has(row.source_url) && isTextileRelevant(cleanTitle)) {
+      seenUrls.add(row.source_url);
+      combined.push({
+        ...row,
+        title: cleanTitle,
+        source_name: cleanSource,
+      });
+    }
+  });
+
+  if (liveReport && liveReport.items.length > 0) {
+    liveReport.items.forEach((item, idx) => {
+      if (!seenUrls.has(item.source_url)) {
+        seenUrls.add(item.source_url);
+        combined.push({
+          id: `live-${idx}-${Buffer.from(item.source_url).toString('base64url').slice(0, 10)}`,
+          title: item.title,
+          source_name: item.source_name,
+          source_url: item.source_url,
+          category: item.category,
+          ...(item.image_url ? { image_url: item.image_url } : {}),
+          published_at: item.published_at,
+          is_approved: true,
+        });
+      }
+    });
+  }
+
+  if (combined.length > 0) {
+    combined.sort(
+      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+    );
+    return combined.slice(0, limit);
+  }
+
+  return SEED_EXTERNAL_NEWS.slice(0, limit);
+}

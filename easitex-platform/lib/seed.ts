@@ -1,4 +1,4 @@
-import type { Article, Blueprint } from './types';
+import type { Article, Blueprint, ExternalNewsItem } from './types';
 
 // Authoritative domain-authentic seed dispatches shown when Supabase is not yet connected.
 export const SEED_ARTICLES: Article[] = [
@@ -256,5 +256,62 @@ export const SEED_BLUEPRINTS: Blueprint[] = [
     ],
     file_url: null,
     published: true,
+  },
+];
+
+export const SEED_EXTERNAL_NEWS: ExternalNewsItem[] = [
+  {
+    id: 'ext-1',
+    title: 'European Commission advances textile Digital Product Passport data carrier specifications ahead of ESPR rollout',
+    source_name: 'The Indian Textile Journal',
+    source_url: 'https://indiantextilejournal.com/',
+    category: 'Regulations',
+    published_at: '2026-12-05T07:30:00Z',
+    is_approved: true,
+  },
+  {
+    id: 'ext-2',
+    title: 'Tiruppur knitwear clusters expand group-captive solar and wind wheeling to lower Scope 2 yarn emissions',
+    source_name: 'Apparel Views',
+    source_url: 'https://apparelviews.com/',
+    category: 'Sustainability',
+    published_at: '2026-12-04T14:15:00Z',
+    is_approved: true,
+  },
+  {
+    id: 'ext-3',
+    title: 'ZDHC expands InCheck chemical conformance verification across wet-processing units in South Asia',
+    source_name: 'Textile South Asia',
+    source_url: 'https://textilesouthasia.com/',
+    category: 'Certifications',
+    published_at: '2026-12-04T09:00:00Z',
+    is_approved: true,
+  },
+  {
+    id: 'ext-4',
+    title: 'Indian spinning and weaving exporters accelerate GOTS 7.0 and GRS transaction certificate automation',
+    source_name: 'The Indian Textile Journal',
+    source_url: 'https://indiantextilejournal.com/',
+    category: 'Certifications',
+    published_at: '2026-12-03T11:20:00Z',
+    is_approved: true,
+  },
+  {
+    id: 'ext-5',
+    title: 'Surat man-made fibre processors pilot biomass steam and effluent heat-recovery retrofits for EU buyers',
+    source_name: 'Apparel Views',
+    source_url: 'https://apparelviews.com/',
+    category: 'Sustainability',
+    published_at: '2026-12-02T16:45:00Z',
+    is_approved: true,
+  },
+  {
+    id: 'ext-6',
+    title: 'Global apparel sourcing houses consolidate multi-year capacity into DPP-ready Indian textile mills',
+    source_name: 'Textile South Asia',
+    source_url: 'https://textilesouthasia.com/',
+    category: 'Textile Industry',
+    published_at: '2026-12-01T10:00:00Z',
+    is_approved: true,
   },
 ];

@@ -287,3 +287,48 @@ create policy "admins read subscribers" on public.subscribers
 drop policy if exists "admins delete subscribers" on public.subscribers;
 create policy "admins delete subscribers" on public.subscribers
   for delete to authenticated using (public.is_admin());
+
+-- ── External News Wire (Curated Aggregator Metadata Only) ──────────────
+create table if not exists public.external_news (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 5 and 300),
+  source_name text not null,
+  source_url text not null unique check (source_url ~* '^https?://'),
+  category text not null check (
+    category in ('Regulations', 'Sustainability', 'Certifications', 'Textile Industry')
+  ),
+  published_at timestamptz not null default now(),
+  is_approved boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists external_news_approved_idx
+  on public.external_news (is_approved, published_at desc);
+
+alter table public.external_news enable row level security;
+
+drop policy if exists "public reads approved external news" on public.external_news;
+create policy "public reads approved external news" on public.external_news
+  for select to anon, authenticated
+  using (is_approved = true);
+
+drop policy if exists "admins read all external news" on public.external_news;
+create policy "admins read all external news" on public.external_news
+  for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "admins insert external news" on public.external_news;
+create policy "admins insert external news" on public.external_news
+  for insert to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "admins update external news" on public.external_news;
+create policy "admins update external news" on public.external_news
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "admins delete external news" on public.external_news;
+create policy "admins delete external news" on public.external_news
+  for delete to authenticated
+  using (public.is_admin());

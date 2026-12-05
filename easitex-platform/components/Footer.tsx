@@ -77,7 +77,12 @@ export default function Footer() {
               </li>
               <li>
                 <a href="/rss.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
-                  RSS XML Feed (/rss.xml)
+                  EasiTex Editorial Feed (/rss.xml)
+                </a>
+              </li>
+              <li>
+                <a href="/rss-wire.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
+                  Global Textile Wire (/rss-wire.xml)
                 </a>
               </li>
               <li>

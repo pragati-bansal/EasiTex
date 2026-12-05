@@ -27,7 +27,8 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [copiedRss, setCopiedRss] = useState(false);
+  const [rssMenuOpen, setRssMenuOpen] = useState(false);
+  const [copiedFeed, setCopiedFeed] = useState<'editorial' | 'wire' | null>(null);
   const [query, setQuery] = useState('');
 
   const matches = useMemo(() => {
@@ -52,12 +53,12 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
     router.push(`/knowledge-hub?q=${encodeURIComponent(trimmed)}`);
   }
 
-  async function copyFeedUrl() {
-    const feedUrl = `${window.location.origin}/rss.xml`;
+  async function copyFeedUrl(path: '/rss.xml' | '/rss-wire.xml', kind: 'editorial' | 'wire') {
+    const feedUrl = `${window.location.origin}${path}`;
     try {
       await navigator.clipboard.writeText(feedUrl);
-      setCopiedRss(true);
-      setTimeout(() => setCopiedRss(false), 2000);
+      setCopiedFeed(kind);
+      setTimeout(() => setCopiedFeed(null), 2000);
     } catch {
       window.prompt('Copy EasiTex RSS Feed URL:', feedUrl);
     }
@@ -66,10 +67,10 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-ivory/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-10">
-        {/* Left: EasiTex Brand Logo & Wordmark */}
+        {/* Left: EasiTex Serif Wordmark & Brand Mark */}
         <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-forest bg-forest text-white">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <span className="flex h-7 w-7 items-center justify-center bg-forest text-white">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.6" />
               <path d="M8 4v16M16 4v16" stroke="#b0deb6" strokeWidth="1.6" />
             </svg>
@@ -80,7 +81,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
         </Link>
 
         {/* Center Desktop Links (1024px+) */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex xl:gap-1.5">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex xl:gap-2">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === '/'
@@ -90,7 +91,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap border-b-2 px-1.5 py-2 text-[12.5px] font-medium transition-colors xl:px-2.5 xl:text-[13px] ${
+                className={`whitespace-nowrap border-b px-1.5 py-2 text-[12.5px] font-medium transition-colors xl:px-2 xl:text-[13px] ${
                   active
                     ? 'border-forest font-semibold text-forest'
                     : 'border-transparent text-charcoal hover:text-ink'
@@ -102,18 +103,18 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
           })}
         </nav>
 
-        {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Search Trigger */}
+        {/* Right Controls (Unboxed Editorial Style) */}
+        <div className="flex shrink-0 items-center gap-2.5 xl:gap-3">
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
+              setRssMenuOpen(false);
               setSearchOpen((prev) => !prev);
             }}
             aria-label="Search Knowledge Hub"
             aria-expanded={searchOpen}
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-rule bg-paper text-charcoal transition-colors hover:border-ink hover:text-ink lg:min-h-[36px] lg:min-w-[36px] xl:w-auto xl:gap-1.5 xl:px-3 xl:text-xs xl:font-medium"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium text-charcoal transition-colors hover:text-forest lg:min-h-[36px] lg:min-w-0 lg:px-1.5"
           >
             <svg
               width="15"
@@ -121,7 +122,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
               aria-hidden="true"
             >
               <circle cx="11" cy="11" r="7" />
@@ -134,8 +135,8 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
           <a
             href="/rss.xml"
             aria-label="RSS 2.0 Feed"
-            title="RSS 2.0 Feed (/rss.xml)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-rule bg-paper text-forest transition-colors hover:bg-sagemist lg:hidden"
+            title="EasiTex Editorial RSS (/rss.xml)"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-forest transition-colors hover:text-ink lg:hidden"
           >
             <svg
               width="15"
@@ -143,7 +144,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2.3"
               strokeLinecap="round"
               aria-hidden="true"
             >
@@ -152,12 +153,17 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             </svg>
           </a>
 
-          {/* Desktop RSS Feed + Copy Pill (1024px+) */}
-          <div className="hidden shrink-0 items-center whitespace-nowrap rounded-full border border-rule bg-paper lg:flex">
-            <a
-              href="/rss.xml"
-              title="RSS 2.0 Feed (/rss.xml)"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-l-full px-2.5 py-1.5 text-[11px] font-semibold tracking-micro uppercase text-forest transition-colors hover:bg-sagemist"
+          {/* Desktop RSS Feeds Dropdown */}
+          <div className="relative hidden shrink-0 border-l border-rule pl-3 lg:block">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(false);
+                setRssMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={rssMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold tracking-micro uppercase text-forest transition-colors hover:text-ink"
             >
               <svg
                 width="12"
@@ -165,30 +171,68 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
                 <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
                 <circle cx="5" cy="19" r="1.5" fill="currentColor" />
               </svg>
-              <span>RSS Feed</span>
-            </a>
-            <button
-              type="button"
-              onClick={copyFeedUrl}
-              aria-live="polite"
-              title="Copy RSS Feed URL"
-              className="whitespace-nowrap rounded-r-full border-l border-rule px-2.5 py-1.5 text-[11px] font-medium tracking-micro uppercase text-muted transition-colors hover:bg-ivory hover:text-ink"
-            >
-              {copiedRss ? 'Copied' : 'Copy'}
+              <span>RSS Feeds</span>
+              <span aria-hidden="true" className="text-[9px]">
+                ▾
+              </span>
             </button>
+
+            {rssMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full z-50 mt-3 w-72 border border-rule bg-ivory p-4 shadow-sm"
+              >
+                <p className="text-[10px] font-semibold tracking-micro uppercase text-muted">
+                  EasiTex Syndication Feeds
+                </p>
+                <div className="mt-3 divide-y divide-rule border-y border-rule">
+                  <div className="flex items-center justify-between gap-2 py-2.5">
+                    <a
+                      href="/rss.xml"
+                      onClick={() => setRssMenuOpen(false)}
+                      className="text-xs font-semibold text-ink hover:text-forest"
+                    >
+                      EasiTex Editorial Feed (/rss.xml)
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => copyFeedUrl('/rss.xml', 'editorial')}
+                      className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                    >
+                      {copiedFeed === 'editorial' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2.5">
+                    <a
+                      href="/rss-wire.xml"
+                      onClick={() => setRssMenuOpen(false)}
+                      className="text-xs font-semibold text-ink hover:text-forest"
+                    >
+                      Global Textile Wire (/rss-wire.xml)
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => copyFeedUrl('/rss-wire.xml', 'wire')}
+                      className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                    >
+                      {copiedFeed === 'wire' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Desktop Request Demo Pill */}
           <Link
             href="/compliance-saas#demo"
-            className="hidden shrink-0 whitespace-nowrap rounded-full border border-ink/15 bg-sage px-3.5 py-1.5 text-[11px] font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-forest hover:text-white lg:inline-flex xl:px-4"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-sage px-4 py-1.5 text-[11px] font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-forest hover:text-white lg:inline-flex"
           >
             Request Demo
           </Link>
@@ -198,13 +242,14 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             type="button"
             onClick={() => {
               setSearchOpen(false);
+              setRssMenuOpen(false);
               setMobileOpen((prev) => !prev);
             }}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-rule bg-paper text-charcoal lg:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-charcoal lg:hidden"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               {mobileOpen ? (
                 <path d="M6 6l12 12M18 6L6 18" />
               ) : (
@@ -215,10 +260,10 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
         </div>
       </div>
 
-      {/* Expandable Search Drawer */}
+      {/* Unboxed Search Strip */}
       {searchOpen && (
         <div className="border-t border-rule bg-ivory">
-          <div className="mx-auto max-w-[1320px] px-4 py-4 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-[1320px] px-4 py-5 sm:px-6 lg:px-10">
             <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <label htmlFor="global-search" className="sr-only">
                 Search Knowledge Hub articles
@@ -230,14 +275,14 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search regulations, EU DPP, ZLD, GOTS, traceability…"
-                className="min-h-[44px] w-full flex-1 border border-rule bg-paper px-4 py-2 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full flex-1 border-b border-ink/40 bg-transparent px-1 py-2 text-base text-ink placeholder:text-muted focus:border-forest focus:outline-none sm:text-sm"
               />
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   type="submit"
-                  className="min-h-[44px] flex-1 bg-ink px-5 py-2 text-xs font-semibold tracking-micro uppercase text-white hover:bg-forest sm:flex-none"
+                  className="min-h-[44px] rounded-full bg-forest px-5 py-2 text-xs font-semibold tracking-micro uppercase text-white hover:bg-ink"
                 >
-                  Search Hub
+                  Search
                 </button>
                 <button
                   type="button"
@@ -245,7 +290,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                     setQuery('');
                     setSearchOpen(false);
                   }}
-                  className="min-h-[44px] border border-rule bg-paper px-4 py-2 text-xs font-medium tracking-micro uppercase text-muted hover:text-ink"
+                  className="min-h-[44px] px-3 py-2 text-xs font-medium tracking-micro uppercase text-muted hover:text-ink"
                 >
                   Close
                 </button>
@@ -253,10 +298,10 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             </form>
 
             {query.trim().length > 0 && (
-              <div className="mt-4 border-t border-rule pt-4">
+              <div className="mt-5 border-t border-rule pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                   <span className="font-semibold tracking-micro uppercase">
-                    {matches.length} {matches.length === 1 ? 'match' : 'matches'} in Knowledge Hub
+                    {matches.length} {matches.length === 1 ? 'match' : 'matches'}
                   </span>
                   <Link
                     href={`/knowledge-hub?q=${encodeURIComponent(query.trim())}`}
@@ -270,9 +315,9 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                   </Link>
                 </div>
                 {matches.length > 0 ? (
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-4 grid grid-cols-1 gap-6 divide-y divide-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
                     {matches.map((a) => (
-                      <li key={a.id} className="border border-rule bg-paper p-3.5">
+                      <li key={a.id} className="pt-3 sm:border-l sm:border-rule sm:pl-4 sm:pt-0">
                         <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                           {a.category}
                         </p>
@@ -286,7 +331,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                         >
                           {a.title}
                         </Link>
-                        <p className="mt-1.5 text-xs text-muted">
+                        <p className="mt-1 text-xs text-muted">
                           {formatDate(a.published_at)} · {a.read_time_minutes} min read
                         </p>
                       </li>
@@ -301,11 +346,11 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
         </div>
       )}
 
-      {/* Full-Height Mobile / Tablet Drawer (<1024px) */}
+      {/* Mobile / Tablet Drawer (<1024px) */}
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="max-h-[calc(100vh-61px)] overflow-y-auto border-t border-rule bg-paper px-4 py-6 sm:px-6 lg:hidden"
+          className="max-h-[calc(100vh-61px)] overflow-y-auto border-t border-rule bg-ivory px-4 py-6 sm:px-6 lg:hidden"
         >
           <div className="flex flex-col divide-y divide-rule border-y border-rule">
             {NAV_LINKS.map((item) => {
@@ -318,7 +363,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex min-h-[44px] items-center justify-between px-2 py-3 text-base font-medium ${
+                  className={`flex min-h-[44px] items-center justify-between py-3 text-base font-medium ${
                     active ? 'font-semibold text-forest' : 'text-charcoal hover:text-ink'
                   }`}
                 >
@@ -331,26 +376,37 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             })}
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex gap-2">
-              <a
-                href="/rss.xml"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center border border-rule bg-ivory px-4 py-2.5 text-xs font-semibold tracking-micro uppercase text-forest sm:flex-none"
-              >
-                RSS Feed
-              </a>
-              <button
-                type="button"
-                onClick={copyFeedUrl}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center border border-rule bg-ivory px-4 py-2.5 text-xs font-medium tracking-micro uppercase text-charcoal sm:flex-none"
-              >
-                {copiedRss ? 'URL Copied' : 'Copy RSS URL'}
-              </button>
+          <div className="mt-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-2 border-b border-rule pb-4 text-xs">
+              <div className="flex items-center justify-between">
+                <a href="/rss.xml" className="font-semibold text-forest hover:underline">
+                  EasiTex Editorial Feed (/rss.xml)
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyFeedUrl('/rss.xml', 'editorial')}
+                  className="text-[11px] font-semibold tracking-micro uppercase text-charcoal"
+                >
+                  {copiedFeed === 'editorial' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <div className="flex items-center justify-between">
+                <a href="/rss-wire.xml" className="font-semibold text-forest hover:underline">
+                  Global Textile Wire (/rss-wire.xml)
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyFeedUrl('/rss-wire.xml', 'wire')}
+                  className="text-[11px] font-semibold tracking-micro uppercase text-charcoal"
+                >
+                  {copiedFeed === 'wire' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             </div>
             <Link
               href="/compliance-saas#demo"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-forest hover:text-white sm:ml-auto"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-forest hover:text-white"
             >
               Request Demo
             </Link>

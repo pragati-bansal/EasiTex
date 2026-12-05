@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { revalidateEditorialPaths } from '@/app/actions';
 import { formatDate } from '@/lib/format';
 import { getBrowserClient } from '@/lib/supabase';
-import { CATEGORIES, type Article, type Category } from '@/lib/types';
+import { CATEGORIES, type Article, type Category, type ExternalNewsItem } from '@/lib/types';
 import { validateArticle } from '@/lib/validation';
 
 type Draft = {
@@ -58,25 +59,38 @@ export default function AdminClient() {
   const [authed, setAuthed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [articles, setArticles] = useState<Article[]>([]);
+  const [wireItems, setWireItems] = useState<ExternalNewsItem[]>([]);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [syncingWire, setSyncingWire] = useState(false);
 
   const load = useCallback(async () => {
     if (!sb) return;
-    const { data, error } = await sb
-      .from('articles')
-      .select('*')
-      .order('is_featured', { ascending: false })
-      .order('published_at', { ascending: false, nullsFirst: false })
-      .order('created_at', { ascending: false });
+    const [articlesRes, wireRes] = await Promise.all([
+      sb
+        .from('articles')
+        .select('*')
+        .order('is_featured', { ascending: false })
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false }),
+      sb
+        .from('external_news')
+        .select('*')
+        .order('published_at', { ascending: false })
+        .limit(20),
+    ]);
 
-    if (error) {
-      setNotice({ ok: false, text: 'Could not load articles: ' + error.message });
+    if (articlesRes.error) {
+      setNotice({ ok: false, text: 'Could not load articles: ' + articlesRes.error.message });
     } else {
-      setArticles(data as Article[]);
+      setArticles(articlesRes.data as Article[]);
+    }
+
+    if (!wireRes.error && wireRes.data) {
+      setWireItems(wireRes.data as ExternalNewsItem[]);
     }
   }, [sb]);
 
@@ -126,7 +140,66 @@ export default function AdminClient() {
     setAuthed(false);
     setIsAdmin(false);
     setArticles([]);
+    setWireItems([]);
     setDraft(EMPTY);
+  }
+
+  async function syncTextileFeeds() {
+    if (!sb || syncingWire) return;
+    setSyncingWire(true);
+    setNotice(null);
+    try {
+      const {
+        data: { session },
+      } = await sb.auth.getSession();
+      if (!session?.access_token) {
+        setNotice({ ok: false, text: 'Admin session expired. Sign in again.' });
+        return;
+      }
+      const res = await fetch('/api/cron/sync-rss', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        feedsSucceeded?: number;
+        feedsAttempted?: number;
+        filteredCount?: number;
+        persisted?: number;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Failed to sync textile feeds.' });
+      } else {
+        setNotice({
+          ok: true,
+          text: `Synced ${json.feedsSucceeded ?? 0}/${json.feedsAttempted ?? 6} textile feeds · ${json.filteredCount ?? 0} relevant items · ${json.persisted ?? 0} new dispatches added.`,
+        });
+        await revalidateEditorialPaths();
+        await load();
+        router.refresh();
+      }
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Feed sync request failed.',
+      });
+    } finally {
+      setSyncingWire(false);
+    }
+  }
+
+  async function toggleWireApproval(item: ExternalNewsItem) {
+    const { error } = await sb!
+      .from('external_news')
+      .update({ is_approved: !item.is_approved })
+      .eq('id', item.id);
+    if (error) setNotice({ ok: false, text: error.message });
+    else {
+      await revalidateEditorialPaths();
+      await load();
+      router.refresh();
+    }
   }
 
   async function save(e: FormEvent) {
@@ -179,8 +252,10 @@ export default function AdminClient() {
         ? 'Dispatch published. Front page and /rss.xml are now updated.'
         : 'Saved as draft.',
     });
+    const savedSlug = payload.slug;
     setDraft(EMPTY);
     setSlugTouched(false);
+    await revalidateEditorialPaths(savedSlug);
     await load();
     router.refresh();
   }
@@ -194,6 +269,7 @@ export default function AdminClient() {
         ok: true,
         text: a.published ? 'Unpublished from front page & RSS.' : 'Published to front page & RSS.',
       });
+      await revalidateEditorialPaths(a.slug);
       await load();
       router.refresh();
     }
@@ -211,6 +287,7 @@ export default function AdminClient() {
         ok: true,
         text: a.is_featured ? 'Removed lead-story highlight.' : 'Promoted to Lead Story.',
       });
+      await revalidateEditorialPaths(a.slug);
       await load();
       router.refresh();
     }
@@ -223,6 +300,7 @@ export default function AdminClient() {
       setNotice({ ok: false, text: error.message });
     } else {
       setNotice({ ok: true, text: 'Dispatch deleted.' });
+      await revalidateEditorialPaths(a.slug);
       await load();
       router.refresh();
     }
@@ -350,7 +428,15 @@ export default function AdminClient() {
           </p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-ink">Publishing Desk</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={syncTextileFeeds}
+            disabled={syncingWire}
+            className="min-h-[40px] rounded-full bg-sage px-4 py-2 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-forest hover:text-white disabled:opacity-60"
+          >
+            {syncingWire ? 'Syncing Feeds…' : 'Sync Textile Feeds Now'}
+          </button>
           <Link
             href="/"
             className="border border-rule bg-white px-4 py-2 text-xs font-semibold tracking-micro uppercase text-charcoal hover:border-ink"
@@ -643,6 +729,63 @@ export default function AdminClient() {
                   Delete
                 </button>
               </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {/* Aggregated External Textile Wire Moderation */}
+      <section className="mt-14">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              Global Textile Wire ({wireItems.length})
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Curated external headlines synced into <code className="border-b border-rule px-1">external_news</code> and published at{' '}
+              <a href="/rss-wire.xml" className="font-semibold text-forest hover:underline">
+                /rss-wire.xml
+              </a>
+              .
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={syncTextileFeeds}
+            disabled={syncingWire}
+            className="min-h-[40px] rounded-full border border-forest px-4 py-2 text-xs font-semibold tracking-micro uppercase text-forest transition-colors hover:bg-forest hover:text-white disabled:opacity-60"
+          >
+            {syncingWire ? 'Syncing Feeds…' : 'Sync Textile Feeds Now'}
+          </button>
+        </div>
+
+        <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          {wireItems.length === 0 && (
+            <li className="py-6 text-sm text-muted">
+              No synced wire items in Supabase yet. Click &ldquo;Sync Textile Feeds Now&rdquo; above to pull live textile news.
+            </li>
+          )}
+          {wireItems.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                  {item.category} · {item.source_name} · {formatDate(item.published_at)}
+                </p>
+                <a
+                  href={item.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 block font-serif text-base font-semibold text-ink hover:text-forest"
+                >
+                  {item.title} ↗
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleWireApproval(item)}
+                className="border border-rule px-3 py-1.5 text-xs font-medium text-charcoal hover:border-ink"
+              >
+                {item.is_approved ? 'Approved (Hide)' : 'Hidden (Approve)'}
+              </button>
             </li>
           ))}
         </ul>
