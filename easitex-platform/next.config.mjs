@@ -28,6 +28,9 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    serverComponentsExternalPackages: ['fast-xml-parser'],
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

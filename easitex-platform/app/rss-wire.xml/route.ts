@@ -1,11 +1,17 @@
 import { getExternalNews } from '@/lib/articles';
 import { buildWireRss } from '@/lib/rss';
+import { SEED_EXTERNAL_NEWS } from '@/lib/seed';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
-  const items = await getExternalNews(50);
+  let items = SEED_EXTERNAL_NEWS;
+  try {
+    items = await getExternalNews(50);
+  } catch (err) {
+    console.error('rss-wire.xml fallback activated:', err instanceof Error ? err.message : err);
+  }
   return new Response(buildWireRss(items), {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',

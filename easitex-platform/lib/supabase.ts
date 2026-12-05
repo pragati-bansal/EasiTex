@@ -8,27 +8,42 @@ function readEnv() {
   if (!url || !key || url.includes('YOUR-PROJECT') || key.includes('YOUR-ANON-KEY')) {
     return null;
   }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  } catch {
+    return null;
+  }
   return { url, key };
 }
 
 /** Anon-key client for server components, route handlers, and server actions. RLS enforces read/write rules. */
 export function getServerClient(): SupabaseClient | null {
-  const env = readEnv();
-  if (!env) return null;
-  return createClient(env.url, env.key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
-    },
-  });
+  try {
+    const env = readEnv();
+    if (!env) return null;
+    return createClient(env.url, env.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      },
+    });
+  } catch (err) {
+    console.error('Supabase server client init failed:', err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /** Singleton browser client for Supabase Auth & Admin CMS operations. */
 export function getBrowserClient(): SupabaseClient | null {
-  const env = readEnv();
-  if (!env) return null;
-  if (!browserClient) {
-    browserClient = createClient(env.url, env.key);
+  try {
+    const env = readEnv();
+    if (!env) return null;
+    if (!browserClient) {
+      browserClient = createClient(env.url, env.key);
+    }
+    return browserClient;
+  } catch {
+    return null;
   }
-  return browserClient;
 }

@@ -43,39 +43,53 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
   }
 
   if (kind === 'newsletter') {
-    const { error } = await sb.from('subscribers').insert({
-      email: input.email.toLowerCase(),
-      source: 'web',
-    });
+    try {
+      const { error } = await sb.from('subscribers').insert({
+        email: input.email.toLowerCase(),
+        source: 'web',
+      });
 
-    if (error?.code === '23505') {
+      if (error?.code === '23505') {
+        return {
+          ok: true,
+          message: 'You are already subscribed to EasiTex briefings. Thank you.',
+        };
+      }
+      if (error) {
+        return {
+          ok: false,
+          message: 'Could not save your subscription right now. Please try again in a moment.',
+        };
+      }
+
       return {
         ok: true,
-        message: 'You are already subscribed to EasiTex briefings. Thank you.',
+        message: 'You are subscribed. Look for our next textile intelligence dispatch.',
       };
-    }
-    if (error) {
+    } catch {
       return {
         ok: false,
         message: 'Could not save your subscription right now. Please try again in a moment.',
       };
     }
-
-    return {
-      ok: true,
-      message: 'You are subscribed. Look for our next textile intelligence dispatch.',
-    };
   }
 
-  const { error } = await sb.from('inquiries').insert({
-    kind,
-    name: input.name || null,
-    email: input.email.toLowerCase(),
-    company: input.company || null,
-    message: input.message || null,
-  });
+  try {
+    const { error } = await sb.from('inquiries').insert({
+      kind,
+      name: input.name || null,
+      email: input.email.toLowerCase(),
+      company: input.company || null,
+      message: input.message || null,
+    });
 
-  if (error) {
+    if (error) {
+      return {
+        ok: false,
+        message: 'Could not save your request right now. Please try again in a moment.',
+      };
+    }
+  } catch {
     return {
       ok: false,
       message: 'Could not save your request right now. Please try again in a moment.',

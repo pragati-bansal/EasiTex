@@ -1,18 +1,6 @@
-import DOMPurify from 'isomorphic-dompurify';
+import { safeMediaUrl } from './safe-url';
 
-let hooked = false;
-function ensureHook() {
-  if (hooked) return;
-  hooked = true;
-  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-    if (node.tagName === 'A') {
-      node.setAttribute('rel', 'noopener noreferrer nofollow');
-      node.setAttribute('target', '_blank');
-    }
-  });
-}
-
-const ALLOWED_TAGS = [
+const ALLOWED_TAGS = new Set([
   'p',
   'br',
   'h2',
@@ -39,7 +27,34 @@ const ALLOWED_TAGS = [
   'img',
   'figure',
   'figcaption',
-];
+]);
+
+const SELF_CLOSING_TAGS = new Set(['br', 'hr', 'img']);
+
+const ALLOWED_ATTR = new Set(['href', 'title', 'src', 'alt', 'width', 'height']);
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  bull: '•',
+  middot: '·',
+  euro: '€',
+  pound: '£',
+  copy: '©',
+  reg: '®',
+  trade: '™',
+};
 
 function escapeHtml(text: string): string {
   return text
@@ -47,6 +62,65 @@ function escapeHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function escapeAttr(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function safeHref(raw: string): string | null {
+  const trimmed = decodeHtmlEntities(raw).trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('#') || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
+    return trimmed;
+  }
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:') {
+      return u.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeAttributes(tag: string, rawAttrs: string): string {
+  const attrs: string[] = [];
+  const attrRegex = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = attrRegex.exec(rawAttrs)) !== null) {
+    const name = match[1].toLowerCase();
+    if (!ALLOWED_ATTR.has(name)) continue;
+    const rawVal = match[2] ?? match[3] ?? match[4] ?? '';
+
+    if (name === 'href') {
+      if (tag !== 'a') continue;
+      const safe = safeHref(rawVal);
+      if (safe) attrs.push(`href="${escapeAttr(safe)}"`);
+    } else if (name === 'src') {
+      if (tag !== 'img') continue;
+      const safe = safeMediaUrl(decodeHtmlEntities(rawVal));
+      if (safe) attrs.push(`src="${escapeAttr(safe)}"`);
+    } else if (name === 'width' || name === 'height') {
+      if (/^\d{1,4}$/.test(rawVal.trim())) {
+        attrs.push(`${name}="${rawVal.trim()}"`);
+      }
+    } else if (name === 'alt' || name === 'title') {
+      attrs.push(`${name}="${escapeAttr(decodeHtmlEntities(rawVal))}"`);
+    }
+  }
+
+  if (tag === 'a') {
+    attrs.push('rel="noopener noreferrer nofollow"', 'target="_blank"');
+  }
+
+  return attrs.length > 0 ? ' ' + attrs.join(' ') : '';
 }
 
 function inlineMarkdown(text: string): string {
@@ -88,41 +162,27 @@ function markdownToHtml(md: string): string {
     .join('\n');
 }
 
-/** Rich HTML/Markdown sanitizer for article bodies. Only https/mailto/relative links and safe images survive. */
+/**
+ * Pure-JS HTML/Markdown sanitizer for article bodies (no jsdom / @exodus/bytes dependency).
+ * Only safe allowlisted tags, https/mailto/relative links, and safe images survive.
+ */
 export function sanitizeHtml(dirty: string): string {
-  ensureHook();
+  if (!dirty) return '';
   const hasHtmlTags = /<\/?(?:p|h[1-6]|ul|ol|li|blockquote|div|table|figure|br|strong|em)\b/i.test(dirty);
   const normalized = hasHtmlTags ? dirty : markdownToHtml(dirty);
-  return DOMPurify.sanitize(normalized, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR: ['href', 'title', 'src', 'alt', 'width', 'height'],
-    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[#/])/i,
-    ALLOW_DATA_ATTR: false,
+
+  const withoutDangerousBlocks = normalized
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|style|iframe|object|embed|svg|math|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+
+  return withoutDangerousBlocks.replace(/<(\/?)([a-zA-Z0-9-]+)([^>]*)>/g, (_full, slash, rawTag, rawAttrs) => {
+    const tag = String(rawTag).toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) return '';
+    if (slash) return SELF_CLOSING_TAGS.has(tag) ? '' : `</${tag}>`;
+    const attrs = sanitizeAttributes(tag, String(rawAttrs ?? ''));
+    return SELF_CLOSING_TAGS.has(tag) ? `<${tag}${attrs} />` : `<${tag}${attrs}>`;
   });
 }
-
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  rsquo: '’',
-  lsquo: '‘',
-  rdquo: '”',
-  ldquo: '“',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-  bull: '•',
-  middot: '·',
-  euro: '€',
-  pound: '£',
-  copy: '©',
-  reg: '®',
-  trade: '™',
-};
 
 function decodeEntitiesOnce(text: string): string {
   return text
@@ -155,9 +215,13 @@ export function decodeHtmlEntities(text: string): string {
   return twice.replace(/\u00a0/g, ' ');
 }
 
-/** Strips all markup and decodes HTML entities. Use for external text or plain excerpts. */
+/** Pure-JS markup stripper & entity decoder (no jsdom). Use for external text or plain excerpts. */
 export function sanitizeText(dirty: string, max = 500): string {
-  const clean = DOMPurify.sanitize(dirty, { ALLOWED_TAGS: [], KEEP_CONTENT: true });
-  const decoded = decodeHtmlEntities(clean).replace(/\s+/g, ' ').trim();
+  if (!dirty) return '';
+  const stripped = dirty
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const decoded = decodeHtmlEntities(stripped).replace(/\s+/g, ' ').trim();
   return decoded.length > max ? decoded.slice(0, max - 1) + '…' : decoded;
 }

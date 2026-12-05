@@ -49,16 +49,27 @@ export async function GET(req: NextRequest) {
 
   const { url, serviceKey } = envConfig();
   if (!url || !serviceKey) {
-    const preview = await aggregateTextileNews();
-    return NextResponse.json({
-      ok: true,
-      mode: 'dry-run',
-      message: 'Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for automated cron persistence.',
-      feedsAttempted: preview.feedsAttempted,
-      feedsSucceeded: preview.feedsSucceeded,
-      filteredCount: preview.filteredCount,
-      feedsFailed: preview.feedsFailed,
-    });
+    try {
+      const preview = await aggregateTextileNews();
+      return NextResponse.json({
+        ok: true,
+        mode: 'dry-run',
+        message: 'Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for automated cron persistence.',
+        feedsAttempted: preview.feedsAttempted,
+        feedsSucceeded: preview.feedsSucceeded,
+        filteredCount: preview.filteredCount,
+        feedsFailed: preview.feedsFailed,
+      });
+    } catch (err) {
+      return NextResponse.json({
+        ok: true,
+        mode: 'dry-run-fallback',
+        message: err instanceof Error ? err.message : 'Preview aggregation timed out cleanly.',
+        feedsAttempted: 0,
+        feedsSucceeded: 0,
+        filteredCount: 0,
+      });
+    }
   }
 
   try {
