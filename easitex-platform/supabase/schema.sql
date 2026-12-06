@@ -332,3 +332,28 @@ drop policy if exists "admins delete external news" on public.external_news;
 create policy "admins delete external news" on public.external_news
   for delete to authenticated
   using (public.is_admin());
+
+-- ── Sustainability & EU Compliance Assessments ─────────────────────────
+create table if not exists public.sustainability_assessments (
+  id uuid primary key default gen_random_uuid(),
+  verification_id text not null unique,
+  sku_name text not null,
+  mill_name text not null,
+  total_score integer not null check (total_score between 0 and 100),
+  grade text not null check (grade in ('A', 'B', 'C', 'D')),
+  verdict text not null,
+  payload jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.sustainability_assessments enable row level security;
+
+drop policy if exists "anyone can submit assessment" on public.sustainability_assessments;
+create policy "anyone can submit assessment" on public.sustainability_assessments
+  for insert to anon, authenticated
+  with check (total_score between 0 and 100 and grade in ('A', 'B', 'C', 'D'));
+
+drop policy if exists "admins read assessments" on public.sustainability_assessments;
+create policy "admins read assessments" on public.sustainability_assessments
+  for select to authenticated
+  using (public.is_admin());

@@ -5,6 +5,7 @@ import IndustryApplications from '@/components/IndustryApplications';
 import InquiryForm from '@/components/InquiryForm';
 import LiveWireControls from '@/components/LiveWireControls';
 import MagazineKnowledgeHub from '@/components/MagazineKnowledgeHub';
+import ProductRoadmapSections from '@/components/ProductRoadmapSections';
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
 import { formatTimeAgo } from '@/lib/format';
@@ -115,6 +116,12 @@ export default async function HomePage() {
               Making the Textile Industry More Transparent, Compliant and Sustainable.
             </h1>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-3.5">
+              <Link
+                href="/sustainability-score"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink sm:w-auto"
+              >
+                Sustainability Score Calculator
+              </Link>
               <Link
                 href="/solutions"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink/15 bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-[#111827] transition-colors hover:bg-forest hover:text-white sm:w-auto"
@@ -421,6 +428,9 @@ export default async function HomePage() {
           <IndustryApplications />
         </div>
       </section>
+
+      {/* 04 · THE PRODUCT & 05 · PROGRESS (#FAF9F5) */}
+      <ProductRoadmapSections bg="ivory" />
 
       {/* 6. EXTENDED KNOWLEDGE HUB & INTERNATIONAL CREDIBILITY (#b0deb6 & #FAF9F5) */}
       <section className="border-b border-ink/15 bg-sage py-12 sm:py-16 lg:py-20">

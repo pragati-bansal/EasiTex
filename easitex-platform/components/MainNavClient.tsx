@@ -15,6 +15,7 @@ export type SearchableArticle = Pick<
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/solutions', label: 'Solutions' },
+  { href: '/sustainability-score', label: 'Sustainability Scorer' },
   { href: '/knowledge-hub', label: 'Knowledge Hub' },
   { href: '/compliance-saas', label: 'Compliance SaaS' },
   { href: '/climate-tech', label: 'Climate-Tech' },
@@ -81,7 +82,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
         </Link>
 
         {/* Center Desktop Links (1024px+) */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex xl:gap-2">
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex xl:gap-1.5">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === '/'
@@ -91,7 +92,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap border-b px-1.5 py-2 text-[12.5px] font-medium transition-colors xl:px-2 xl:text-[13px] ${
+                className={`whitespace-nowrap border-b px-1.5 py-2 text-[12px] font-medium transition-colors xl:px-2 xl:text-[13px] ${
                   active
                     ? 'border-forest font-semibold text-forest'
                     : 'border-transparent text-charcoal hover:text-ink'
@@ -128,7 +129,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <span className="hidden xl:inline">Search</span>
+            <span className="hidden 2xl:inline">Search</span>
           </button>
 
           {/* Compact RSS Icon (<1024px) */}
@@ -187,45 +188,63 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             {rssMenuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full z-50 mt-3 w-72 border border-rule bg-ivory p-4 shadow-sm"
+                className="absolute right-0 top-full z-50 mt-3 w-80 border border-rule bg-ivory p-4 shadow-sm"
               >
                 <p className="text-[10px] font-semibold tracking-micro uppercase text-muted">
-                  EasiTex Syndication Feeds
+                  Dual RSS Architecture
                 </p>
                 <div className="mt-3 divide-y divide-rule border-y border-rule">
-                  <div className="flex items-center justify-between gap-2 py-2.5">
-                    <a
-                      href="/rss.xml"
-                      onClick={() => setRssMenuOpen(false)}
-                      className="text-xs font-semibold text-ink hover:text-forest"
-                    >
-                      EasiTex Editorial Feed (/rss.xml)
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => copyFeedUrl('/rss.xml', 'editorial')}
-                      className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
-                    >
-                      {copiedFeed === 'editorial' ? 'Copied' : 'Copy'}
-                    </button>
+                  <div className="py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link
+                        href="/knowledge-hub#textile-wire"
+                        onClick={() => setRssMenuOpen(false)}
+                        className="text-xs font-semibold text-ink hover:text-forest"
+                      >
+                        1. Inbound Live Wire
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => copyFeedUrl('/rss-wire.xml', 'wire')}
+                        className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                      >
+                        {copiedFeed === 'wire' ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      Aggregated real-time news from global textile sources (`/rss-wire.xml`).
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between gap-2 py-2.5">
-                    <a
-                      href="/rss-wire.xml"
-                      onClick={() => setRssMenuOpen(false)}
-                      className="text-xs font-semibold text-ink hover:text-forest"
-                    >
-                      Global Textile Wire (/rss-wire.xml)
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => copyFeedUrl('/rss-wire.xml', 'wire')}
-                      className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
-                    >
-                      {copiedFeed === 'wire' ? 'Copied' : 'Copy'}
-                    </button>
+
+                  <div className="py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <a
+                        href="/rss.xml"
+                        onClick={() => setRssMenuOpen(false)}
+                        className="text-xs font-semibold text-ink hover:text-forest"
+                      >
+                        2. Outbound Partner Feed (/rss.xml)
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => copyFeedUrl('/rss.xml', 'editorial')}
+                        className="shrink-0 text-[10px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                      >
+                        {copiedFeed === 'editorial' ? 'Copied' : 'Copy Feed URL'}
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      CORS-open RSS 2.0 feed for external partner websites to pull EasiTex news.
+                    </p>
                   </div>
                 </div>
+                <Link
+                  href="/rss-feeds"
+                  onClick={() => setRssMenuOpen(false)}
+                  className="mt-3 inline-block text-[11px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                >
+                  Integration Instructions &amp; Previews →
+                </Link>
               </div>
             )}
           </div>
@@ -380,7 +399,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             <div className="flex flex-col gap-2 border-b border-rule pb-4 text-xs">
               <div className="flex items-center justify-between">
                 <a href="/rss.xml" className="font-semibold text-forest hover:underline">
-                  EasiTex Editorial Feed (/rss.xml)
+                  Outbound Partner Feed (/rss.xml)
                 </a>
                 <button
                   type="button"
@@ -392,7 +411,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
               </div>
               <div className="flex items-center justify-between">
                 <a href="/rss-wire.xml" className="font-semibold text-forest hover:underline">
-                  Global Textile Wire (/rss-wire.xml)
+                  Inbound Live Wire (/rss-wire.xml)
                 </a>
                 <button
                   type="button"
@@ -402,6 +421,13 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                   {copiedFeed === 'wire' ? 'Copied' : 'Copy'}
                 </button>
               </div>
+              <Link
+                href="/rss-feeds"
+                onClick={() => setMobileOpen(false)}
+                className="pt-1 text-[11px] font-semibold tracking-micro uppercase text-ink hover:text-forest"
+              >
+                Partner RSS Integration Guide →
+              </Link>
             </div>
             <Link
               href="/compliance-saas#demo"

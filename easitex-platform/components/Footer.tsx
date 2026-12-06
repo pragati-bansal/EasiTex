@@ -42,6 +42,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/sustainability-score" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
+                  Sustainability Scorer
+                </Link>
+              </li>
+              <li>
                 <Link href="/compliance-saas" className="inline-flex min-h-[40px] items-center hover:text-forest">
                   Compliance SaaS
                 </Link>
@@ -77,13 +82,18 @@ export default function Footer() {
               </li>
               <li>
                 <a href="/rss.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
-                  EasiTex Editorial Feed (/rss.xml)
+                  Outbound Partner Feed (/rss.xml)
                 </a>
               </li>
               <li>
                 <a href="/rss-wire.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
-                  Global Textile Wire (/rss-wire.xml)
+                  Inbound Live Wire (/rss-wire.xml)
                 </a>
+              </li>
+              <li>
+                <Link href="/rss-feeds" className="inline-flex min-h-[40px] items-center hover:text-forest">
+                  Partner RSS Integration Guide
+                </Link>
               </li>
               <li>
                 <Link href="/admin" className="inline-flex min-h-[40px] items-center hover:text-forest">

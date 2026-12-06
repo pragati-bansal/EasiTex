@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ComplianceDashboardPreview from '@/components/ComplianceDashboardPreview';
 import InquiryForm from '@/components/InquiryForm';
+import ProductRoadmapSections from '@/components/ProductRoadmapSections';
 
 export const metadata: Metadata = {
   title: 'Solutions',
@@ -187,6 +188,8 @@ export default function SolutionsPage() {
           <ComplianceDashboardPreview />
         </div>
       </section>
+
+      <ProductRoadmapSections bg="paper" />
 
       {/* Demo CTA */}
       <section id="demo" className="bg-sagemist py-12 sm:py-16 lg:py-20">
