@@ -12,8 +12,6 @@ export default function ExternalNewsWire({
   items: ExternalNewsItem[];
   showWireLink?: boolean;
 }) {
-  if (items.length === 0) return null;
-
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-5">
@@ -28,6 +26,11 @@ export default function ExternalNewsWire({
         <LiveWireControls showWireLink={showWireLink} />
       </div>
 
+      {items.length === 0 ? (
+        <div className="mt-8 border border-rule bg-paper px-6 py-10 text-center text-sm text-muted">
+          No live external textile dispatches loaded right now. Click Refresh Feed above to query live RSS sources.
+        </div>
+      ) : (
       <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const href = safeHttpUrl(item.source_url);
@@ -49,13 +52,16 @@ export default function ExternalNewsWire({
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               )}
-              <p className="text-[10px] font-semibold tracking-micro uppercase text-muted">
-                <span className="text-forest">{item.category}</span>
-                {' • '}
-                <span>{cleanSource}</span>
-                {' • '}
-                <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
-              </p>
+              <div className="flex flex-wrap items-center gap-2 text-[10px] tracking-micro uppercase">
+                <span className="inline-flex items-center border border-[#D6D3C9] bg-paper px-2.5 py-0.5 font-semibold text-muted">
+                  EXTERNAL SOURCE · {cleanSource}
+                </span>
+                <span className="font-semibold text-muted">
+                  <span className="text-forest">{item.category}</span>
+                  {' • '}
+                  <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
+                </span>
+              </div>
               <h3 className="mt-2.5 font-serif text-lg font-bold leading-snug tracking-editorial text-ink sm:text-xl">
                 <a
                   href={href}
@@ -70,14 +76,15 @@ export default function ExternalNewsWire({
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex min-h-[36px] items-center pt-3 text-[11px] font-semibold tracking-micro uppercase text-forest hover:underline"
+                className="mt-auto inline-flex min-h-[36px] items-center pt-3 text-[11px] font-bold tracking-micro uppercase text-forest hover:underline"
               >
-                Read at Source ↗
+                READ ON SOURCE ↗
               </a>
             </article>
           );
         })}
       </div>
+      )}
     </div>
   );
 }

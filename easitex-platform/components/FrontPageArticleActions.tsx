@@ -20,16 +20,21 @@ function readBookmarks(): string[] {
 
 export default function FrontPageArticleActions({
   slug,
+  internalHref,
   externalUrl,
   title,
+  readLabel,
 }: {
   slug?: string;
+  internalHref?: string;
   externalUrl?: string;
   title: string;
+  readLabel?: string;
 }) {
   const safeExternal = safeHttpUrl(externalUrl);
-  const articlePath = slug ? `/article/${encodeURIComponent(slug)}` : '/';
+  const articlePath = internalHref ?? (slug ? `/knowledge-hub/${encodeURIComponent(slug)}` : '/');
   const bookmarkKey = safeExternal ?? slug ?? title;
+  const ctaText = readLabel ?? (safeExternal ? 'READ ON SOURCE ↗' : 'READ BRIEF →');
 
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -173,14 +178,14 @@ export default function FrontPageArticleActions({
           rel="noopener noreferrer"
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold tracking-micro uppercase text-[#14532D] hover:underline"
         >
-          READ →
+          {ctaText}
         </a>
       ) : (
         <Link
           href={articlePath}
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold tracking-micro uppercase text-[#14532D] hover:underline"
         >
-          READ →
+          {ctaText}
         </Link>
       )}
     </div>

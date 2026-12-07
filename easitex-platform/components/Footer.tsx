@@ -76,11 +76,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/blueprints" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Blueprints
-                </Link>
-              </li>
-              <li>
                 <a href="/rss.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
                   Outbound Partner Feed (/rss.xml)
                 </a>
@@ -93,11 +88,6 @@ export default function Footer() {
               <li>
                 <Link href="/rss-feeds" className="inline-flex min-h-[40px] items-center hover:text-forest">
                   Partner RSS Integration Guide
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Editorial Desk (/admin)
                 </Link>
               </li>
             </ul>

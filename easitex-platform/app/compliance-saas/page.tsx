@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ComplianceDashboardPreview from '@/components/ComplianceDashboardPreview';
-import InquiryForm from '@/components/InquiryForm';
+import WatchDemoButton from '@/components/WatchDemoButton';
 
 export const metadata: Metadata = {
   title: 'Compliance SaaS',
   description:
-    'AI-assisted regulatory compliance, EU Digital Product Passport readiness, and chemical/audit consolidation for textile mills and exporters.',
+    'Regulatory compliance workflow, EU Digital Product Passport readiness, and chemical/audit structuring for textile mills and exporters.',
 };
 
 const MODULES = [
@@ -18,7 +17,7 @@ const MODULES = [
   {
     tag: 'Wet Processing',
     title: 'ZDHC MRSL & Chemical Inventory Gate',
-    body: 'Maps dyehouse formulations against ZDHC MRSL v3.1, tracks supplier SDS declarations, and flags unverified shop-floor substitutions before audits.',
+    body: 'Maps dyehouse formulations against ZDHC MRSL v3.1, tracks supplier SDS declarations, and helps flag unverified shop-floor substitutions before audits.',
   },
   {
     tag: 'Audit Consolidation',
@@ -36,17 +35,17 @@ const WORKFLOW = [
   {
     step: '01',
     title: 'Ingest Existing Mill Records',
-    body: 'Connect purchase orders, spinning lot logs, chemical SDS sheets, and lab reports without ripping out existing ERP software.',
+    body: 'Connect purchase orders, spinning lot logs, chemical SDS sheets, and lab reports alongside existing ERP workflows.',
   },
   {
     step: '02',
-    title: 'Run Automated Gap Diagnostics',
-    body: 'Benchmark every SKU and Tier-2 job worker against EU ESPR, buyer RSLs, and GOTS/OEKO-TEX chain-of-custody requirements.',
+    title: 'Score & Diagnose Gaps',
+    body: 'Benchmark every SKU across carbon, water/ZLD, chemical conformance, fibre composition, and tier traceability.',
   },
   {
     step: '03',
     title: 'Export Audit-Ready Evidence',
-    body: 'Generate machine-readable passport payloads, consolidated buyer dossiers, and verified sustainability scorecards in minutes.',
+    body: 'Generate structured DPP verification summaries and consolidated compliance disclosures.',
   },
 ];
 
@@ -58,27 +57,22 @@ export default function ComplianceSaasPage() {
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              EasiTex Compliance SaaS · Live Platform
+              EasiTex Compliance SaaS
             </p>
             <h1 className="mt-3 font-serif text-3xl font-bold leading-[1.12] tracking-editorial text-ink sm:text-4xl lg:text-5xl">
-              AI-assisted sustainability compliance built for textile exporters
+              Sustainability compliance built for textile exporters
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal sm:text-lg">
               Move beyond scattered spreadsheets and reactive audit firefighting. EasiTex structures lot-level material, chemical, and carbon evidence so mills and apparel brands meet global regulatory mandates with proof.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-3.5">
-              <a
-                href="#demo"
-                className="inline-flex min-h-[44px] items-center justify-center bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
-              >
-                Book Compliance Demo
-              </a>
               <Link
-                href="/blueprints"
-                className="inline-flex min-h-[44px] items-center justify-center border border-ink bg-paper px-6 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
+                href="/sustainability-score"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
               >
-                Download Readiness Blueprints
+                Sustainability Score Calculator →
               </Link>
+              <WatchDemoButton label="Watch Product Demo" variant="outline" />
             </div>
           </div>
         </div>
@@ -110,8 +104,8 @@ export default function ComplianceSaasPage() {
         </div>
       </section>
 
-      {/* Implementation Workflow + Console Preview */}
-      <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
+      {/* Implementation Workflow */}
+      <section className="bg-paper py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
             Deployment Workflow
@@ -135,35 +129,24 @@ export default function ComplianceSaasPage() {
             ))}
           </div>
 
-          <div className="mt-10">
-            <ComplianceDashboardPreview />
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Demo Form */}
-      <section id="demo" className="bg-sage py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-10 border border-ink/15 bg-paper p-6 sm:p-10 lg:grid-cols-[1fr_1.15fr]">
+          <div className="mt-10 flex flex-col items-start justify-between gap-6 border border-rule bg-ivory p-6 sm:flex-row sm:items-center sm:p-8">
             <div>
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                Schedule a Walkthrough
+                Self-Service Lot Diagnostics
               </p>
-              <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink">
-                See EasiTex Compliance SaaS on your own product lines
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-charcoal">
-                Tell us whether you operate spinning, wet-processing, garmenting, or brand sourcing. Our team will tailor a 30-minute readiness assessment around your target export markets.
+              <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
+                Generate a 0–100 Sustainability &amp; EU Compliance Score
+              </h3>
+              <p className="mt-1.5 max-w-xl text-sm text-charcoal">
+                Enter fibre mix, energy intensity, water/ZLD status, chemical certifications, and tier traceability directly.
               </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-charcoal">
-                <li>• EU ESPR Digital Product Passport schema check</li>
-                <li>• ZDHC &amp; buyer RSL gap review</li>
-                <li>• Cluster energy &amp; carbon baseline template</li>
-              </ul>
             </div>
-            <div className="border border-rule bg-ivory p-5 sm:p-7">
-              <InquiryForm kind="demo" />
-            </div>
+            <Link
+              href="/sustainability-score"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
+            >
+              Open Score Calculator →
+            </Link>
           </div>
         </div>
       </section>

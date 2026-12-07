@@ -41,15 +41,15 @@ export default async function KnowledgeHubPage({
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-micro uppercase">
             <a href="/rss.xml" className="text-forest hover:underline">
-              Editorial RSS (/rss.xml)
+              Outbound Partner RSS (/rss.xml) ↗
             </a>
             <span className="text-rule">/</span>
-            <a href="/rss-wire.xml" className="text-forest hover:underline">
-              Wire RSS (/rss-wire.xml)
+            <a href="/rss-wire.xml" className="text-muted hover:text-forest hover:underline">
+              Inbound Live Wire (/rss-wire.xml) ↗
             </a>
             <span className="text-rule">/</span>
-            <Link href="/blueprints" className="text-ink hover:text-forest hover:underline">
-              Blueprints →
+            <Link href="/rss-feeds" className="text-ink hover:text-forest hover:underline">
+              RSS Guide →
             </Link>
           </div>
         </div>

@@ -1,16 +1,11 @@
 import Link from 'next/link';
-import ComplianceDashboardPreview from '@/components/ComplianceDashboardPreview';
-import FrontPageArticleActions from '@/components/FrontPageArticleActions';
+import DualNewsStream from '@/components/DualNewsStream';
 import IndustryApplications from '@/components/IndustryApplications';
-import InquiryForm from '@/components/InquiryForm';
-import LiveWireControls from '@/components/LiveWireControls';
 import MagazineKnowledgeHub from '@/components/MagazineKnowledgeHub';
 import ProductRoadmapSections from '@/components/ProductRoadmapSections';
+import WatchDemoButton from '@/components/WatchDemoButton';
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
-import { formatTimeAgo } from '@/lib/format';
-import { safeHttpUrl } from '@/lib/safe-url';
-import { decodeHtmlEntities } from '@/lib/sanitize';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -93,16 +88,10 @@ const FRAMEWORKS = [
   'ISO 14040 LCA',
 ];
 
-const PILOT_METRICS = [
-  { value: '42', label: 'EU ESPR Digital Product Passport attributes structured per lot' },
-  { value: '34+', label: 'Wet-processing & ZLD cluster units benchmarked on thermal intensity' },
-  { value: '50%', label: 'Average reduction in buyer compliance audit preparation time' },
-];
-
 export default async function HomePage() {
   const [articles, wireItems] = await Promise.all([
     getPublishedArticles(),
-    getTextileWireNews(5),
+    getTextileWireNews(6),
   ]);
 
   return (
@@ -128,12 +117,7 @@ export default async function HomePage() {
               >
                 Explore EasiTex
               </Link>
-              <Link
-                href="#demo"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink bg-ivory px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist sm:w-auto"
-              >
-                Request Demo
-              </Link>
+              <WatchDemoButton label="Watch Product Demo" variant="outline" className="w-full sm:w-auto" />
             </div>
           </div>
 
@@ -158,54 +142,9 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Column (lg:col-span-7): Live Real-Time Textile Headlines */}
+            {/* Right Column (lg:col-span-7): Interactive Dual-Feed News Stream */}
             <div className="flex flex-col lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 pb-4">
-                <LiveWireControls
-                  label="LIVE TEXTILE INTELLIGENCE"
-                  refreshLabel="Refresh"
-                  wireLinkLabel="LIVE FEED ↗"
-                />
-              </div>
-
-              <div className="flex flex-1 flex-col">
-                {wireItems.map((item) => {
-                  const href = safeHttpUrl(item.source_url);
-                  if (!href) return null;
-                  const cleanTitle = decodeHtmlEntities(item.title);
-                  const cleanSource = decodeHtmlEntities(item.source_name);
-
-                  return (
-                    <article
-                      key={item.id}
-                      className="space-y-2.5 border-b border-[#E2DFD7] py-5 first:pt-5 last:border-b-0 last:pb-0"
-                    >
-                      <p className="text-[10px] font-semibold tracking-micro uppercase text-muted">
-                        <span className="text-[#14532D]">{item.category}</span>
-                        {' • '}
-                        <span>{cleanSource}</span>
-                        {' • '}
-                        <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
-                      </p>
-
-                      <h2 className="font-serif text-lg font-bold leading-snug tracking-editorial text-[#18181B] sm:text-xl">
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="transition-colors hover:text-[#14532D]"
-                        >
-                          {cleanTitle}
-                        </a>
-                      </h2>
-
-                      <div className="pt-0.5">
-                        <FrontPageArticleActions externalUrl={href} title={cleanTitle} />
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+              <DualNewsStream articles={articles} wireItems={wireItems} />
             </div>
           </div>
         </div>
@@ -337,22 +276,22 @@ export default async function HomePage() {
 
             {/* Standard Tile 2 */}
             <Link
-              href="/blueprints"
+              href="/sustainability-score"
               className="group flex h-full flex-col justify-between border border-rule bg-paper p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-4"
             >
               <div>
-                <span className="text-[10px] font-semibold tracking-micro uppercase text-muted">
-                  Practical Playbooks
+                <span className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                  EU ESPR Self-Assessment
                 </span>
                 <h3 className="mt-3 font-serif text-2xl font-bold text-ink group-hover:text-forest">
-                  Material Intelligence &amp; Blueprints
+                  Sustainability Score Calculator
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-charcoal">
-                  Actionable mill decarbonization playbooks, EU DPP data maps, and chemical inventory checklists.
+                  Compute a 0–100 lot readiness score across carbon intensity, ZLD water recovery, chemical conformance, fibre mix, and tier traceability.
                 </p>
               </div>
               <span className="mt-5 text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                Access Blueprints →
+                Open Score Calculator →
               </span>
             </Link>
 
@@ -407,8 +346,24 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="mt-10">
-            <ComplianceDashboardPreview />
+          <div className="mt-10 flex flex-col items-start justify-between gap-6 border border-rule bg-paper p-6 sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+                Interactive Manufacturer Diagnostic
+              </p>
+              <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
+                Score a fabric batch against 2027 EU ESPR criteria
+              </h3>
+              <p className="mt-1.5 max-w-xl text-sm text-charcoal">
+                Input real fibre composition, energy share, water consumption, ZDHC/REACH status, and supply-chain tier depth for instant gap analysis.
+              </p>
+            </div>
+            <Link
+              href="/sustainability-score"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
+            >
+              Launch Score Calculator →
+            </Link>
           </div>
         </div>
       </section>
@@ -441,7 +396,7 @@ export default async function HomePage() {
 
       <section className="border-b border-rule bg-ivory py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 border-b border-rule pb-8 lg:flex-row lg:items-center lg:pb-10">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
                 Standards &amp; Trust Alignment
@@ -461,37 +416,11 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-
-          {/* Verified Pilot Metrics + Editorial Partner Quote */}
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10">
-            <div className="grid grid-cols-1 divide-y divide-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {PILOT_METRICS.map((m, idx) => (
-                <div
-                  key={m.label}
-                  className={`py-4 first:pt-0 last:pb-0 sm:py-0 ${
-                    idx === 0 ? 'sm:pr-6' : idx === 1 ? 'sm:px-6' : 'sm:pl-6'
-                  }`}
-                >
-                  <p className="font-serif text-3xl font-bold text-forest sm:text-4xl">{m.value}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-charcoal">{m.label}</p>
-                </div>
-              ))}
-            </div>
-
-            <blockquote className="border-l-2 border-forest pl-6">
-              <p className="font-serif text-lg italic leading-relaxed text-ink">
-                “Mapping yarn lot records directly to ZDHC chemical inventories and ESPR attributes cut our European buyer audit prep nearly in half.”
-              </p>
-              <footer className="mt-3 text-[11px] font-semibold tracking-micro uppercase text-muted">
-                Head of Compliance · Tiruppur Export Knitwear Cluster Pilot
-              </footer>
-            </blockquote>
-          </div>
         </div>
       </section>
 
       {/* 7. FULL-WIDTH CLOSING CTA (#FFFFFF) */}
-      <section id="demo" className="bg-paper py-12 sm:py-16 lg:py-20">
+      <section className="bg-paper py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="mx-auto max-w-4xl text-center">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
@@ -501,29 +430,17 @@ export default async function HomePage() {
               Turn textile sustainability compliance into an export advantage.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-charcoal">
-              Request a tailored walkthrough of EasiTex Compliance SaaS or connect with our team on lot-level traceability and cluster decarbonization pilots.
+              Watch how EasiTex pairs handheld optical fibre verification with lot-level EU compliance scoring.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+              <WatchDemoButton label="Watch Product Demo" variant="primary" className="w-full sm:w-auto" />
               <Link
-                href="/compliance-saas#demo"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-forest px-7 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink sm:w-auto"
-              >
-                Request Demo
-              </Link>
-              <Link
-                href="/about#contact"
+                href="/sustainability-score"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink bg-paper px-7 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist sm:w-auto"
               >
-                Connect with EasiTex
+                Sustainability Score Calculator
               </Link>
             </div>
-          </div>
-
-          <div className="mx-auto mt-10 max-w-2xl border border-rule bg-ivory p-5 sm:mt-12 sm:p-8">
-            <p className="mb-4 text-[11px] font-semibold tracking-micro uppercase text-forest">
-              Direct Readiness Walkthrough Request
-            </p>
-            <InquiryForm kind="demo" />
           </div>
         </div>
       </section>

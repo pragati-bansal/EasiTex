@@ -16,7 +16,7 @@ export function escapeXml(s: string): string {
 export function buildRss(articles: Article[]): string {
   const items = articles
     .map((a) => {
-      const link = `${SITE.url}/article/${encodeURIComponent(a.slug)}`;
+      const link = `${SITE.url}/knowledge-hub/${encodeURIComponent(a.slug)}`;
       const date = new Date(a.published_at ?? a.created_at).toUTCString();
       const attribution = a.source_attribution
         ? `${a.author_name} (${a.source_attribution})`
@@ -101,7 +101,7 @@ export function buildOutboundRss(
   const unified: UnifiedItem[] = [];
 
   for (const a of articles) {
-    const link = `${SITE.url}/article/${encodeURIComponent(a.slug)}`;
+    const link = `${SITE.url}/knowledge-hub/${encodeURIComponent(a.slug)}`;
     const iso = a.published_at ?? a.created_at;
     const ts = new Date(iso).getTime();
     const date = Number.isNaN(ts) ? new Date().toUTCString() : new Date(ts).toUTCString();

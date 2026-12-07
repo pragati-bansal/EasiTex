@@ -1,6 +1,5 @@
 import { getServerClient } from './supabase';
-import { SEED_ARTICLES } from './seed';
-import type { Article, Category } from './types';
+import type { Article, Category, ExternalNewsItem } from './types';
 
 function sortEditorial(articles: Article[]): Article[] {
   return [...articles].sort((a, b) => {
@@ -12,72 +11,68 @@ function sortEditorial(articles: Article[]): Article[] {
 }
 
 /**
- * Fetches published articles ordered with featured stories first, then published_at DESC.
- * Falls back to SEED_ARTICLES when Supabase is not configured or the query errors.
+ * Fetches published EasiTex Original blog posts from Supabase (`easitex_posts`).
+ * Returns [] cleanly when Supabase is unconfigured or no posts have been published yet.
  */
 export async function getPublishedArticles(limit?: number): Promise<Article[]> {
   try {
     const sb = getServerClient();
-    if (sb) {
-      let q = sb
-        .from('articles')
-        .select('*')
-        .eq('published', true)
-        .order('is_featured', { ascending: false })
-        .order('published_at', { ascending: false });
-      if (limit) q = q.limit(limit);
-      const { data, error } = await q;
-      if (!error && data) {
-        return data as Article[];
-      }
-      console.error('articles query failed:', error?.message);
+    if (!sb) return [];
+    let q = sb
+      .from('easitex_posts')
+      .select('*')
+      .eq('published', true)
+      .order('is_featured', { ascending: false })
+      .order('published_at', { ascending: false });
+    if (limit) q = q.limit(limit);
+    const { data, error } = await q;
+    if (!error && data) {
+      return sortEditorial(data as Article[]);
     }
+    if (error) console.error('easitex_posts query failed:', error.message);
   } catch (err) {
-    console.error('articles fetch threw:', err instanceof Error ? err.message : err);
+    console.error('easitex_posts fetch threw:', err instanceof Error ? err.message : err);
   }
-  const sorted = sortEditorial(SEED_ARTICLES.filter((a) => a.published));
-  return limit ? sorted.slice(0, limit) : sorted;
+  return [];
 }
 
 export async function getPublishedArticlesByCategory(category: Category): Promise<Article[]> {
   try {
     const sb = getServerClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('articles')
-        .select('*')
-        .eq('published', true)
-        .eq('category', category)
-        .order('is_featured', { ascending: false })
-        .order('published_at', { ascending: false });
-      if (!error && data) {
-        return data as Article[];
-      }
-      console.error('category query failed:', error?.message);
+    if (!sb) return [];
+    const { data, error } = await sb
+      .from('easitex_posts')
+      .select('*')
+      .eq('published', true)
+      .eq('category', category)
+      .order('is_featured', { ascending: false })
+      .order('published_at', { ascending: false });
+    if (!error && data) {
+      return sortEditorial(data as Article[]);
     }
+    if (error) console.error('easitex_posts category query failed:', error.message);
   } catch (err) {
-    console.error('category fetch threw:', err instanceof Error ? err.message : err);
+    console.error('easitex_posts category fetch threw:', err instanceof Error ? err.message : err);
   }
-  return sortEditorial(SEED_ARTICLES.filter((a) => a.published && a.category === category));
+  return [];
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
   try {
     const sb = getServerClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('articles')
-        .select('*')
-        .eq('slug', slug)
-        .eq('published', true)
-        .maybeSingle();
-      if (!error) return (data as Article | null) ?? null;
-      console.error('article query failed:', error.message);
-    }
+    if (!sb) return null;
+    const { data, error } = await sb
+      .from('easitex_posts')
+      .select('*')
+      .eq('slug', slug)
+      .eq('published', true)
+      .maybeSingle();
+    if (!error && data) return data as Article;
+    if (error) console.error('easitex_posts slug query failed:', error.message);
   } catch (err) {
-    console.error('article fetch threw:', err instanceof Error ? err.message : err);
+    console.error('easitex_posts slug fetch threw:', err instanceof Error ? err.message : err);
   }
-  return SEED_ARTICLES.find((a) => a.slug === slug && a.published) ?? null;
+  return null;
 }
 
 export async function getRelatedArticles(article: Article, limit = 3): Promise<Article[]> {
@@ -98,33 +93,11 @@ export async function getRelatedArticles(article: Article, limit = 3): Promise<A
   return [...sameCategory, ...others].slice(0, limit);
 }
 
-export async function getPublishedBlueprints() {
-  const { SEED_BLUEPRINTS } = await import('./seed');
-  try {
-    const sb = getServerClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('blueprints')
-        .select('*')
-        .eq('published', true)
-        .order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data as import('./types').Blueprint[];
-      }
-    }
-  } catch (err) {
-    console.error('blueprints fetch threw:', err instanceof Error ? err.message : err);
-  }
-  return SEED_BLUEPRINTS;
-}
-
 /**
  * Fetches live textile wire items in real time (`cache: 'no-store'`, 5s per-feed timeout),
- * merged with Supabase `external_news` rows (if configured), sorted newest-first.
- * Falls back to SEED_EXTERNAL_NEWS only when offline and no Supabase rows exist.
+ * merged with approved Supabase `external_news` rows (excluding any synthetic/legacy seed URLs).
  */
-export async function getExternalNews(limit = 9): Promise<import('./types').ExternalNewsItem[]> {
-  const { SEED_EXTERNAL_NEWS } = await import('./seed');
+export async function getExternalNews(limit = 9): Promise<ExternalNewsItem[]> {
   try {
     const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
     const { decodeHtmlEntities } = await import('./sanitize');
@@ -134,23 +107,23 @@ export async function getExternalNews(limit = 9): Promise<import('./types').Exte
       (async () => {
         try {
           const sb = getServerClient();
-          if (!sb) return [] as import('./types').ExternalNewsItem[];
+          if (!sb) return [] as ExternalNewsItem[];
           const { data, error } = await sb
             .from('external_news')
             .select('*')
             .eq('is_approved', true)
             .order('published_at', { ascending: false })
             .limit(limit * 3);
-          if (error || !data) return [] as import('./types').ExternalNewsItem[];
-          return data as import('./types').ExternalNewsItem[];
+          if (error || !data) return [] as ExternalNewsItem[];
+          return data as ExternalNewsItem[];
         } catch {
-          return [] as import('./types').ExternalNewsItem[];
+          return [] as ExternalNewsItem[];
         }
       })(),
     ]);
 
     const seenUrls = new Set<string>();
-    const combined: import('./types').ExternalNewsItem[] = [];
+    const combined: ExternalNewsItem[] = [];
 
     dbRows.forEach((row) => {
       const cleanTitle = decodeHtmlEntities(row.title);
@@ -183,20 +156,17 @@ export async function getExternalNews(limit = 9): Promise<import('./types').Exte
       });
     }
 
-    if (combined.length > 0) {
-      combined.sort(
-        (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
-      );
-      return combined.slice(0, limit);
-    }
+    combined.sort(
+      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+    );
+    return combined.slice(0, limit);
   } catch (err) {
     console.error('external news aggregation failed:', err instanceof Error ? err.message : err);
+    return [];
   }
-
-  return SEED_EXTERNAL_NEWS.slice(0, limit);
 }
 
-/** Alias used by the Homepage live textile intelligence showcase. */
+/** Alias used by the Homepage live textile intelligence stream. */
 export async function getTextileWireNews(limit = 5) {
   return getExternalNews(limit);
 }

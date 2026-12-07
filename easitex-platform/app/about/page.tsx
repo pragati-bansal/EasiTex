@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import InquiryForm from '@/components/InquiryForm';
+import WatchDemoButton from '@/components/WatchDemoButton';
 
 export const metadata: Metadata = {
   title: 'About EasiTex',
@@ -27,7 +27,7 @@ export default function AboutPage() {
               Equipping India’s textile ecosystem to lead global sustainable sourcing
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal sm:text-lg">
-              Global apparel supply chains are undergoing their largest structural shift in thirty years. As the European Union, United Kingdom, and international brands enforce Digital Product Passports, strict chemical thresholds, and Scope 3 disclosures, compliance readiness decides who wins long-term contracts.
+              As the European Union, United Kingdom, and international apparel brands enforce Digital Product Passports, strict chemical thresholds, and Scope 3 disclosures, verifiable compliance readiness decides who wins long-term export contracts.
             </p>
           </div>
         </div>
@@ -45,22 +45,17 @@ export default function AboutPage() {
                   Bridging policy, mill reality, and verification science
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-charcoal">
-                  Too often, regulatory guidance written in Brussels fails to translate into practical shop-floor workflows for a wet-processing unit in Tiruppur or a spinning mill in Gujarat. EasiTex closes that gap by combining AI compliance software with independent, deeply reported industry intelligence.
+                  Too often, regulatory guidance written in Brussels fails to translate into practical shop-floor workflows for a wet-processing unit or spinning mill. EasiTex closes that gap by combining compliance software, handheld optical screening, and industry intelligence.
                 </p>
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/knowledge-hub"
-                  className="inline-flex min-h-[44px] items-center justify-center bg-forest px-5 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-5 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
                 >
                   Explore Knowledge Hub
                 </Link>
-                <Link
-                  href="/compliance-saas"
-                  className="inline-flex min-h-[44px] items-center justify-center border border-ink bg-paper px-5 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
-                >
-                  View Compliance SaaS
-                </Link>
+                <WatchDemoButton label="Watch Product Demo" variant="outline" />
               </div>
             </div>
 
@@ -79,22 +74,25 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="contact" className="bg-paper py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-10">
+      <section className="bg-paper py-12 sm:py-16">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div>
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              Contact EasiTex
+              Direct Editorial &amp; Engineering Desk
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink">
-              Speak with our editorial or compliance engineering team
+            <h2 className="mt-1 font-serif text-2xl font-bold text-ink sm:text-3xl">
+              hello@easitex.online
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-charcoal">
-              Whether you are an export mill preparing for EU ESPR audits, a global sourcing office evaluating supply-chain traceability, or an industry researcher contributing data, we would welcome a conversation.
+            <p className="mt-1 text-sm text-charcoal">
+              Reach out for editorial submissions, partner RSS syndication, or pilot inquiries.
             </p>
           </div>
-          <div className="border border-rule bg-ivory p-5 sm:p-8">
-            <InquiryForm kind="demo" />
-          </div>
+          <Link
+            href="/sustainability-score"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-ink bg-ivory px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
+          >
+            Launch Compliance Scorer →
+          </Link>
         </div>
       </section>
     </div>

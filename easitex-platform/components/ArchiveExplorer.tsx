@@ -80,11 +80,20 @@ export default function ArchiveExplorer({
             <ArticleCard key={a.id} article={a} />
           ))}
         </div>
+      ) : articles.length === 0 ? (
+        <div className="mt-8 border border-rule bg-paper p-10 text-center">
+          <p className="font-serif text-xl font-semibold text-ink">
+            No EasiTex Original posts published yet.
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            Articles published to Supabase will appear here automatically. Live external industry news is shown below.
+          </p>
+        </div>
       ) : (
         <div className="mt-8 border border-dashed border-rule bg-paper p-10 text-center">
           <p className="font-serif text-xl font-semibold text-ink">No matching articles found.</p>
           <p className="mt-2 text-sm text-muted">
-            Clear your search keyword or select All categories to view the complete research library.
+            Clear your search keyword or select All categories to view all published dispatches.
           </p>
         </div>
       )}

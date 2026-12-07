@@ -3,24 +3,14 @@ export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export interface InquiryInput {
   kind: string;
-  name?: string;
   email?: string;
-  company?: string;
-  message?: string;
 }
 
 export function validateInquiry(i: InquiryInput): Record<string, string> {
   const e: Record<string, string> = {};
   const email = (i.email ?? '').trim();
   if (!EMAIL.test(email) || email.length > 254) {
-    e.email = 'Enter a valid work email address, such as name@company.com.';
-  }
-  if (i.kind === 'demo' || i.kind === 'blueprint') {
-    if (!(i.name ?? '').trim()) e.name = 'Enter your full name.';
-    if ((i.name ?? '').length > 120) e.name = 'Name must be 120 characters or fewer.';
-    if (!(i.company ?? '').trim()) e.company = 'Enter your mill, brand, or organization.';
-    if ((i.company ?? '').length > 160) e.company = 'Company must be 160 characters or fewer.';
-    if ((i.message ?? '').length > 2000) e.message = 'Message must be 2,000 characters or fewer.';
+    e.email = 'Enter a valid email address, such as name@company.com.';
   }
   return e;
 }

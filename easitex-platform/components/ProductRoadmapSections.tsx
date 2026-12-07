@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import WatchDemoButton from '@/components/WatchDemoButton';
 import WireImage from '@/components/WireImage';
 
 const PRODUCT_PILLARS = [
@@ -16,65 +17,6 @@ const PRODUCT_PILLARS = [
     title: 'EU 2027 ESPR Compliance',
     detail:
       'Streams verified fibre & chemical records from mobile and web apps straight into Digital Product Passport payloads.',
-  },
-];
-
-const MILESTONES = [
-  {
-    step: '01',
-    name: 'Idea',
-    status: 'Completed',
-    current: false,
-    note: 'Compliance & optical traceability architecture scoped.',
-  },
-  {
-    step: '02',
-    name: 'Software live',
-    status: 'Current',
-    current: true,
-    note: 'Website, voice helper, Dual RSS & Sustainability Scorer live.',
-  },
-  {
-    step: '03',
-    name: 'Scanner build',
-    status: 'Next',
-    current: false,
-    note: 'Handheld optical fibre scanner engineering & calibration.',
-  },
-  {
-    step: '04',
-    name: 'Exporter trials',
-    status: 'Planned',
-    current: false,
-    note: 'Field pilots across Indian spinning & apparel clusters.',
-  },
-  {
-    step: '05',
-    name: 'Launch',
-    status: '2027 Ready',
-    current: false,
-    note: 'Full hardware + EU DPP SaaS commercial deployment.',
-  },
-];
-
-const ECOSYSTEM_HIGHLIGHTS = [
-  {
-    eyebrow: 'Digital Platform',
-    title: 'Website & voice helper live',
-    detail:
-      'Live editorial intelligence hub, Dual RSS syndication, and interactive EU Compliance Scorer deployed for exporters and buyers.',
-  },
-  {
-    eyebrow: 'Intellectual Property',
-    title: 'Patent design written',
-    detail:
-      'Core hardware-to-cloud optical fibre verification architecture and lot reconciliation workflow documented for filing.',
-  },
-  {
-    eyebrow: 'Ecosystem Collaboration',
-    title: '3 trade partners: DFU, Sell in Europe, IIT Mandi',
-    detail:
-      'Anchored by garment trade media, European export market access, and deep-tech R&D mentorship.',
   },
 ];
 
@@ -106,19 +48,14 @@ export default function ProductRoadmapSections({ bg = 'ivory' }: { bg?: 'ivory' 
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <Link
                 href="/sustainability-score"
-                className="inline-flex min-h-[42px] items-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink sm:w-auto"
               >
-                Try Sustainability Scorer →
+                Sustainability Score Calculator →
               </Link>
-              <Link
-                href="/climate-tech"
-                className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
-              >
-                Read Scanner R&amp;D Brief →
-              </Link>
+              <WatchDemoButton label="Watch Product Demo" variant="outline" className="w-full sm:w-auto" />
             </div>
           </div>
 
@@ -151,72 +88,6 @@ export default function ProductRoadmapSections({ bg = 'ivory' }: { bg?: 'ivory' 
                 </figcaption>
               </figure>
             </div>
-          </div>
-        </div>
-
-        {/* 05 · PROGRESS */}
-        <div className="mt-14 border-t border-ink/20 pt-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                05 · PROGRESS
-              </p>
-              <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
-                Execution roadmap &amp; trade ecosystem
-              </h2>
-            </div>
-            <span className="inline-flex items-center gap-2 border border-forest/35 bg-sage px-3.5 py-1.5 text-[11px] font-bold tracking-micro uppercase text-forest">
-              <span className="h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
-              Stage 02 · Software Live
-            </span>
-          </div>
-
-          {/* 5-Stage Milestone Timeline */}
-          <ol className="mt-8 grid grid-cols-1 divide-y divide-rule border-y border-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
-            {MILESTONES.map((m) => (
-              <li
-                key={m.step}
-                className={`p-5 ${m.current ? 'bg-sagemist/75' : ''}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-serif text-lg font-bold text-forest">{m.step}</span>
-                  <span
-                    className={`px-2 py-0.5 text-[10px] font-bold tracking-micro uppercase ${
-                      m.current
-                        ? 'bg-forest text-white'
-                        : 'border border-rule bg-paper text-muted'
-                    }`}
-                  >
-                    {m.status}
-                  </span>
-                </div>
-                <h3 className="mt-2 font-serif text-xl font-bold text-ink">
-                  {m.name}
-                  {m.current && (
-                    <span className="ml-1.5 text-xs font-semibold text-forest">[Current]</span>
-                  )}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-charcoal">{m.note}</p>
-              </li>
-            ))}
-          </ol>
-
-          {/* 3 Ecosystem Proof Highlights */}
-          <div className="mt-8 grid grid-cols-1 divide-y divide-rule md:grid-cols-3 md:divide-x md:divide-y-0">
-            {ECOSYSTEM_HIGHLIGHTS.map((item, idx) => (
-              <div
-                key={item.title}
-                className={`py-5 first:pt-0 last:pb-0 md:py-0 ${
-                  idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                }`}
-              >
-                <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
-                  {item.eyebrow}
-                </p>
-                <h3 className="mt-1.5 font-serif text-xl font-bold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal">{item.detail}</p>
-              </div>
-            ))}
           </div>
         </div>
       </div>

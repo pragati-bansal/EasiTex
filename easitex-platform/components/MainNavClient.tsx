@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useState, type FormEvent } from 'react';
+import WatchDemoButton from '@/components/WatchDemoButton';
 import { formatDate } from '@/lib/format';
 import { SITE } from '@/lib/site';
 import type { Article } from '@/lib/types';
@@ -19,7 +20,6 @@ const NAV_LINKS = [
   { href: '/knowledge-hub', label: 'Knowledge Hub' },
   { href: '/compliance-saas', label: 'Compliance SaaS' },
   { href: '/climate-tech', label: 'Climate-Tech' },
-  { href: '/blueprints', label: 'Blueprints' },
   { href: '/about', label: 'About' },
 ];
 
@@ -249,12 +249,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             )}
           </div>
 
-          <Link
-            href="/compliance-saas#demo"
-            className="hidden shrink-0 whitespace-nowrap rounded-full bg-sage px-4 py-1.5 text-[11px] font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-forest hover:text-white lg:inline-flex"
-          >
-            Request Demo
-          </Link>
+          <WatchDemoButton label="Watch Product Demo" variant="nav" className="hidden lg:inline-flex" />
 
           {/* Mobile/Tablet Hamburger Button (<1024px) */}
           <button
@@ -341,7 +336,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                           {a.category}
                         </p>
                         <Link
-                          href={`/article/${a.slug}`}
+                          href={`/knowledge-hub/${a.slug}`}
                           onClick={() => {
                             setQuery('');
                             setSearchOpen(false);
@@ -429,13 +424,12 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
                 Partner RSS Integration Guide →
               </Link>
             </div>
-            <Link
-              href="/compliance-saas#demo"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink hover:bg-forest hover:text-white"
-            >
-              Request Demo
-            </Link>
+            <WatchDemoButton
+              label="Watch Product Demo"
+              variant="primary"
+              className="w-full"
+              onClickBeforeOpen={() => setMobileOpen(false)}
+            />
           </div>
         </nav>
       )}

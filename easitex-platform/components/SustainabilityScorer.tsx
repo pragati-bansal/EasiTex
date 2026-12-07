@@ -20,59 +20,6 @@ interface SavedSummary {
   result: SustainabilityResult;
 }
 
-const PRESETS: { label: string; values: SustainabilityInput }[] = [
-  {
-    label: 'Export Knit (Tiruppur Mid-Tier)',
-    values: DEFAULT_SCORER_INPUT,
-  },
-  {
-    label: 'EU DPP Preferred Solar Mill',
-    values: {
-      skuName: '220 GSM Organic Cotton Piqué',
-      millName: 'Coimbatore Green Looms Pvt Ltd',
-      organicPct: 80,
-      recycledPct: 20,
-      virginPct: 0,
-      renewablePct: 88,
-      carbonIntensity: 2.9,
-      transportMode: 'sea_rail',
-      waterLiters: 28,
-      zldStatus: 'full_zld',
-      certs: {
-        zdhcLevel3: true,
-        oekotex100: true,
-        euReachPfasFree: true,
-        gotsBluesign: true,
-      },
-      traceabilityTier: 4,
-      socialAudit: true,
-    },
-  },
-  {
-    label: 'High-Risk Virgin Poly Lot',
-    values: {
-      skuName: '180 GSM Virgin Polyester Interlock',
-      millName: 'Unverified Spot Dyehouse',
-      organicPct: 0,
-      recycledPct: 10,
-      virginPct: 90,
-      renewablePct: 10,
-      carbonIntensity: 15.5,
-      transportMode: 'air',
-      waterLiters: 145,
-      zldStatus: 'standard',
-      certs: {
-        zdhcLevel3: false,
-        oekotex100: true,
-        euReachPfasFree: false,
-        gotsBluesign: false,
-      },
-      traceabilityTier: 1,
-      socialAudit: false,
-    },
-  },
-];
-
 export default function SustainabilityScorer() {
   const [form, setForm] = useState<SustainabilityInput>(DEFAULT_SCORER_INPUT);
   const [saving, setSaving] = useState(false);
@@ -162,26 +109,6 @@ export default function SustainabilityScorer() {
 
   return (
     <div>
-      {/* Quick Benchmark Presets */}
-      <div className="mb-8 flex flex-wrap items-center gap-2.5 border-b border-rule pb-5">
-        <span className="mr-1 text-[11px] font-semibold tracking-micro uppercase text-muted">
-          Load Benchmark:
-        </span>
-        {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            onClick={() => {
-              setForm(p.values);
-              setSavedSummary(null);
-            }}
-            className="rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-forest hover:bg-sagemist"
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
       {/* Unboxed 2-Column Editorial Calculator */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: 5 Manufacturer Assessment Sections */}
@@ -204,8 +131,9 @@ export default function SustainabilityScorer() {
                   id="sku-name"
                   type="text"
                   value={form.skuName}
+                  placeholder="Enter Fabric / SKU Name"
                   onChange={(e) => setForm((prev) => ({ ...prev, skuName: e.target.value }))}
-                  className="mt-1.5 min-h-[42px] w-full border-b border-ink/35 bg-transparent px-1 py-1.5 text-sm text-ink focus:border-forest focus:outline-none"
+                  className="mt-1.5 min-h-[42px] w-full border-b border-ink/35 bg-transparent px-1 py-1.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none"
                 />
               </div>
               <div>
@@ -216,8 +144,9 @@ export default function SustainabilityScorer() {
                   id="mill-name"
                   type="text"
                   value={form.millName}
+                  placeholder="Enter Mill / Manufacturer Name"
                   onChange={(e) => setForm((prev) => ({ ...prev, millName: e.target.value }))}
-                  className="mt-1.5 min-h-[42px] w-full border-b border-ink/35 bg-transparent px-1 py-1.5 text-sm text-ink focus:border-forest focus:outline-none"
+                  className="mt-1.5 min-h-[42px] w-full border-b border-ink/35 bg-transparent px-1 py-1.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none"
                 />
               </div>
             </div>

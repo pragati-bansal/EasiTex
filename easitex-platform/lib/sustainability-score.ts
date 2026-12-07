@@ -48,24 +48,24 @@ export interface SustainabilityResult {
 }
 
 export const DEFAULT_SCORER_INPUT: SustainabilityInput = {
-  skuName: '200 GSM Combed Cotton Single Jersey',
-  millName: 'Tiruppur Export Knitwear Unit 02',
-  organicPct: 45,
-  recycledPct: 25,
-  virginPct: 30,
-  renewablePct: 55,
-  carbonIntensity: 6.2,
+  skuName: '',
+  millName: '',
+  organicPct: 0,
+  recycledPct: 0,
+  virginPct: 100,
+  renewablePct: 0,
+  carbonIntensity: 8.0,
   transportMode: 'sea_rail',
-  waterLiters: 72,
-  zldStatus: 'partial_etp',
+  waterLiters: 80,
+  zldStatus: 'standard',
   certs: {
-    zdhcLevel3: true,
-    oekotex100: true,
+    zdhcLevel3: false,
+    oekotex100: false,
     euReachPfasFree: false,
     gotsBluesign: false,
   },
-  traceabilityTier: 2,
-  socialAudit: true,
+  traceabilityTier: 1,
+  socialAudit: false,
 };
 
 function clamp(val: number, min: number, max: number): number {

@@ -72,7 +72,20 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
       </div>
 
       {/* 1 Prominent Lead Article + 3 Recent Industry Dispatches */}
-      {visible.length === 0 ? (
+      {articles.length === 0 ? (
+        <div className="mt-8 border border-rule bg-paper px-6 py-10 text-center">
+          <p className="font-serif text-xl font-bold text-ink">
+            No EasiTex Original briefs published yet.
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            Published articles from Supabase will appear here automatically and syndicate to{' '}
+            <a href="/rss.xml" className="font-semibold text-forest hover:underline">
+              /rss.xml
+            </a>
+            .
+          </p>
+        </div>
+      ) : visible.length === 0 ? (
         <div className="border border-rule bg-paper px-6 py-12 text-center">
           <p className="font-serif text-xl text-ink">No published dispatches in {selected} yet.</p>
           <button
@@ -90,7 +103,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
             <article className="min-w-0 lg:border-r lg:border-rule lg:pr-10">
               {leadCover && (
                 <Link
-                  href={`/article/${lead.slug}`}
+                  href={`/knowledge-hub/${lead.slug}`}
                   className="mb-5 block aspect-[16/9] w-full overflow-hidden border border-rule bg-ivory"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,7 +119,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
                 {lead.category}
               </span>
               <h3 className="mt-2 font-serif text-2xl font-bold leading-[1.15] tracking-editorial text-ink sm:text-3xl">
-                <Link href={`/article/${lead.slug}`} className="hover:text-forest">
+                <Link href={`/knowledge-hub/${lead.slug}`} className="hover:text-forest">
                   {lead.title}
                 </Link>
               </h3>
@@ -131,7 +144,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
                   {item.category}
                 </span>
                 <h3 className="mt-1.5 font-serif text-xl font-semibold leading-snug tracking-editorial text-ink">
-                  <Link href={`/article/${item.slug}`} className="hover:text-forest">
+                  <Link href={`/knowledge-hub/${item.slug}`} className="hover:text-forest">
                     {item.title}
                   </Link>
                 </h3>

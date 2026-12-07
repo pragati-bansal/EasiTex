@@ -23,7 +23,7 @@ const SEGMENTS: Segment[] = [
     workflow:
       'EasiTex normalizes facility energy, ZLD water loops, and dosing-point formulations into verified primary intensity baselines.',
     outcome:
-      'Cut audit preparation cycles by up to 50% while qualifying for preferred-vendor European & UK tenders.',
+      'Streamline buyer audit preparation cycles while qualifying for preferred-vendor European & UK tenders.',
     frameworks: ['ZDHC MRSL v3.1', 'STeP by OEKO-TEX', 'ISO 14040 LCA'],
   },
   {

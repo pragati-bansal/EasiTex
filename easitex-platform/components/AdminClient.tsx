@@ -71,7 +71,7 @@ export default function AdminClient() {
     if (!sb) return;
     const [articlesRes, wireRes] = await Promise.all([
       sb
-        .from('articles')
+        .from('easitex_posts')
         .select('*')
         .order('is_featured', { ascending: false })
         .order('published_at', { ascending: false, nullsFirst: false })
@@ -230,8 +230,8 @@ export default function AdminClient() {
     };
 
     const { error } = draft.id
-      ? await sb.from('articles').update(payload).eq('id', draft.id)
-      : await sb.from('articles').insert(payload);
+      ? await sb.from('easitex_posts').update(payload).eq('id', draft.id)
+      : await sb.from('easitex_posts').insert(payload);
 
     setSaving(false);
 
@@ -261,7 +261,7 @@ export default function AdminClient() {
   }
 
   async function togglePublish(a: Article) {
-    const { error } = await sb!.from('articles').update({ published: !a.published }).eq('id', a.id);
+    const { error } = await sb!.from('easitex_posts').update({ published: !a.published }).eq('id', a.id);
     if (error) {
       setNotice({ ok: false, text: error.message });
     } else {
@@ -277,7 +277,7 @@ export default function AdminClient() {
 
   async function toggleFeatured(a: Article) {
     const { error } = await sb!
-      .from('articles')
+      .from('easitex_posts')
       .update({ is_featured: !a.is_featured })
       .eq('id', a.id);
     if (error) {
@@ -295,7 +295,7 @@ export default function AdminClient() {
 
   async function remove(a: Article) {
     if (!window.confirm(`Delete “${a.title}”? This cannot be undone.`)) return;
-    const { error } = await sb!.from('articles').delete().eq('id', a.id);
+    const { error } = await sb!.from('easitex_posts').delete().eq('id', a.id);
     if (error) {
       setNotice({ ok: false, text: error.message });
     } else {
@@ -624,7 +624,7 @@ export default function AdminClient() {
             <input
               id="f-cover"
               value={draft.cover_image_url}
-              placeholder="/images/dpp-eu-passport.svg"
+              placeholder="/images/panoramic-looms.jpg"
               className={fieldCls}
               onChange={(e) => set('cover_image_url', e.target.value)}
             />
@@ -694,8 +694,8 @@ export default function AdminClient() {
               <div className="flex flex-wrap gap-2 text-xs font-medium">
                 {a.published && (
                   <Link
-                    href={`/article/${a.slug}`}
-                    className="border border-rule px-3 py-1.5 text-charcoal hover:border-ink"
+                    href={`/knowledge-hub/${a.slug}`}
+                    className="min-h-[38px] inline-flex items-center border border-rule px-3 py-1.5 text-charcoal hover:border-ink"
                   >
                     Read
                   </Link>
