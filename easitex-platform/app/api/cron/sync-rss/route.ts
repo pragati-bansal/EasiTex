@@ -1,22 +1,30 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
+import { readSupabaseEnv, requireAdminRequest } from '@/lib/admin-auth';
 import { aggregateTextileNews } from '@/lib/rss-aggregator';
 
 export const dynamic = 'force-dynamic';
 
-function envConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  return {
-    url: url && !url.includes('YOUR-PROJECT') ? url : null,
-    anonKey: anonKey && !anonKey.includes('YOUR-ANON-KEY') ? anonKey : null,
-    serviceKey: serviceKey || null,
-  };
-}
-
 async function upsertAggregated(sb: SupabaseClient) {
-  const report = await aggregateTextileNews();
+  const report = await aggregateTextileNews(sb);
+
+  // Best-effort sync status update on configured `rss_feeds` rows
+  const nowIso = new Date().toISOString();
+  await Promise.allSettled(
+    report.feedStatuses
+      .filter((s) => Boolean(s.id))
+      .map((s) =>
+        sb
+          .from('rss_feeds')
+          .update({
+            last_synced_at: nowIso,
+            last_status: s.ok ? 'ok' : (s.error ?? 'error').slice(0, 160),
+            last_item_count: s.itemCount,
+          })
+          .eq('id', s.id!),
+      ),
+  );
+
   if (report.items.length === 0) {
     return { ...report, persisted: 0 };
   }
@@ -37,7 +45,7 @@ async function upsertAggregated(sb: SupabaseClient) {
   };
 }
 
-/** Scheduled Vercel Cron entrypoint (runs every 6 hours via vercel.json). */
+/** Scheduled Vercel Cron entrypoint (runs via vercel.json). */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
   if (secret) {
@@ -47,7 +55,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const { url, serviceKey } = envConfig();
+  const { url, serviceKey } = readSupabaseEnv();
   if (!url || !serviceKey) {
     try {
       const preview = await aggregateTextileNews();
@@ -96,46 +104,11 @@ export async function GET(req: NextRequest) {
 
 /** Protected Admin on-demand sync triggered from /admin. */
 export async function POST(req: NextRequest) {
-  const { url, anonKey } = envConfig();
-  if (!url || !anonKey) {
-    return NextResponse.json(
-      { ok: false, error: 'Supabase environment variables are not configured.' },
-      { status: 400 },
-    );
-  }
-
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return NextResponse.json({ ok: false, error: 'Missing admin session token.' }, { status: 401 });
-  }
-  const token = authHeader.slice(7).trim();
-
-  const userClient = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-
-  const {
-    data: { user },
-    error: authError,
-  } = await userClient.auth.getUser(token);
-
-  if (authError || !user) {
-    return NextResponse.json({ ok: false, error: 'Invalid or expired session.' }, { status: 401 });
-  }
-
-  const { data: adminRow } = await userClient
-    .from('admins')
-    .select('user_id')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (!adminRow) {
-    return NextResponse.json({ ok: false, error: 'Admin role required.' }, { status: 403 });
-  }
+  const auth = await requireAdminRequest(req);
+  if (!auth.ok) return auth.response;
 
   try {
-    const result = await upsertAggregated(userClient);
+    const result = await upsertAggregated(auth.userClient);
     return NextResponse.json({
       ok: true,
       feedsAttempted: result.feedsAttempted,

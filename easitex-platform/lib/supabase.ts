@@ -11,10 +11,10 @@ function readEnv() {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return { url: parsed.origin, key };
   } catch {
     return null;
   }
-  return { url, key };
 }
 
 /** Anon-key client for server components, route handlers, and server actions. RLS enforces read/write rules. */
@@ -30,6 +30,20 @@ export function getServerClient(): SupabaseClient | null {
     });
   } catch (err) {
     console.error('Supabase server client init failed:', err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+/** Anon-key client safe for `unstable_cache` scopes (no `cache: 'no-store'` override). */
+export function getCacheableServerClient(): SupabaseClient | null {
+  try {
+    const env = readEnv();
+    if (!env) return null;
+    return createClient(env.url, env.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch (err) {
+    console.error('Supabase cacheable client init failed:', err instanceof Error ? err.message : err);
     return null;
   }
 }

@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ProductRoadmapSections from '@/components/ProductRoadmapSections';
-import WatchDemoButton from '@/components/WatchDemoButton';
+import IndustryApplications from '@/components/IndustryApplications';
 
 export const metadata: Metadata = {
   title: 'Solutions',
   description:
-    'EasiTex enterprise solutions for EU Digital Product Passports, lot-level supply-chain traceability, global buyer alignment, and climate-tech verification.',
+    'EasiTex enterprise solutions for lot-level supply-chain traceability, global buyer alignment, and textile value-chain workflows.',
 };
 
 export default function SolutionsPage() {
@@ -23,16 +22,21 @@ export default function SolutionsPage() {
               An integrated intelligence architecture for sustainable textile trade
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal sm:text-lg">
-              From raw cotton ginning and wet-processing dyehouses to European retail procurement, EasiTex connects regulatory compliance, lot traceability, and material verification into one verifiable system.
+              From raw cotton ginning and wet-processing dyehouses to European retail procurement, EasiTex connects lot traceability and buyer ESG disclosures into one verifiable system.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
               <Link
-                href="/sustainability-score"
+                href="/compliance-saas"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
               >
-                Sustainability Score Calculator
+                Explore Compliance SaaS →
               </Link>
-              <WatchDemoButton label="Watch Product Demo" variant="outline" />
+              <Link
+                href="/climate-tech"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink bg-paper px-6 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
+              >
+                Climate-Tech Verification →
+              </Link>
             </div>
           </div>
         </div>
@@ -168,7 +172,19 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <ProductRoadmapSections bg="paper" />
+      <section className="bg-paper py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div className="mb-8 max-w-2xl sm:mb-10">
+            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+              03 · Global Value Chain Coverage
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
+              Designed for every participant in sustainable textiles
+            </h2>
+          </div>
+          <IndustryApplications />
+        </div>
+      </section>
     </div>
   );
 }

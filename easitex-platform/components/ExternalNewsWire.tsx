@@ -8,9 +8,11 @@ import type { ExternalNewsItem } from '@/lib/types';
 export default function ExternalNewsWire({
   items,
   showWireLink = true,
+  compact = false,
 }: {
   items: ExternalNewsItem[];
   showWireLink?: boolean;
+  compact?: boolean;
 }) {
   return (
     <div>
@@ -31,7 +33,11 @@ export default function ExternalNewsWire({
           No live external textile dispatches loaded right now. Click Refresh Feed above to query live RSS sources.
         </div>
       ) : (
-      <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        className={`mt-8 grid grid-cols-1 gap-x-8 gap-y-8 ${
+          compact ? 'sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'
+        }`}
+      >
         {items.map((item) => {
           const href = safeHttpUrl(item.source_url);
           if (!href) return null;

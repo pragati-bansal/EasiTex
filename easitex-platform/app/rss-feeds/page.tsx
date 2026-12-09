@@ -99,16 +99,16 @@ export default async function RssFeedsPage() {
               </div>
             </div>
 
-            {/* 2. Outbound Partner Feed */}
+            {/* 2. Owner-Published Feed */}
             <div className="border-t-2 border-forest pt-6">
               <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                02 · Outbound Partner Feed
+                02 · Owner-Published Feed
               </p>
               <h2 className="mt-2 font-serif text-2xl font-bold text-ink sm:text-3xl">
-                External Syndication Endpoint (/rss.xml)
+                EasiTex Owner RSS Endpoint (/rss.xml)
               </h2>
               <p className="mt-3 text-sm leading-[1.7] text-charcoal">
-                Standard RSS 2.0 XML combining EasiTex’s curated sustainability insights, compliance briefs, and aggregated textile wire items—published with <code className="text-xs font-semibold">Access-Control-Allow-Origin: *</code> so partner portals, industry associations, and RSS readers can pull headlines seamlessly.
+                Standard RSS 2.0 XML containing EasiTex&apos;s own sustainability insights and compliance briefs updated directly by the owner—published with <code className="text-xs font-semibold">Access-Control-Allow-Origin: *</code> so partner portals and RSS readers can pull EasiTex updates seamlessly.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">

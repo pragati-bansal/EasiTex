@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import FrontPageArticleActions from '@/components/FrontPageArticleActions';
 import { formatDate, formatTimeAgo } from '@/lib/format';
 import { safeHttpUrl } from '@/lib/safe-url';
+import { SITE } from '@/lib/site';
 import type { Article, ExternalNewsItem } from '@/lib/types';
 
 type FeedTab = 'all' | 'original' | 'wire';
@@ -43,17 +44,24 @@ function formatOriginalDesk(attribution: string | null): string {
 export default function DualNewsStream({
   articles,
   wireItems,
+  inboundSources = INBOUND_SOURCES,
 }: {
   articles: Article[];
   wireItems: ExternalNewsItem[];
+  inboundSources?: { name: string; type: string }[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<FeedTab>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [origin, setOrigin] = useState(SITE.url);
 
-  const outboundUrl = 'https://easitex-platform.vercel.app/rss.xml';
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const outboundUrl = `${origin}/rss.xml`;
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -109,7 +117,12 @@ export default function DualNewsStream({
 
           <button
             type="button"
-            onClick={() => startTransition(() => router.refresh())}
+            onClick={() =>
+              startTransition(async () => {
+                await fetch('/api/wire/refresh', { method: 'POST' }).catch(() => null);
+                router.refresh();
+              })
+            }
             disabled={isPending}
             className="inline-flex min-h-[30px] items-center gap-1.5 border-b border-[#18181B]/30 py-0.5 font-semibold text-[#18181B] transition-colors hover:border-[#14532D] hover:text-[#14532D] disabled:opacity-60"
           >
@@ -303,16 +316,16 @@ export default function DualNewsStream({
               </button>
             </div>
 
-            {/* Outbound Feed */}
+            {/* Outbound Owner Feed */}
             <div className="mt-6 border-l-2 border-[#2D5A3C] bg-paper p-5">
               <p className="text-[10px] font-bold tracking-micro uppercase text-[#14532D]">
-                Outbound Feed · EasiTex Syndication
+                02 · Owner-Updated Feed · EasiTex Original (/rss.xml)
               </p>
               <p className="mt-2 font-mono text-xs font-semibold text-ink break-all sm:text-sm">
                 {outboundUrl}
               </p>
               <p className="mt-2 text-xs leading-relaxed text-charcoal">
-                For partner portals, trade associations, and external websites to pull EasiTex&apos;s original compliance briefs and curated wire.
+                Original compliance briefs and sustainability dispatches updated directly by the EasiTex owner.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
@@ -356,7 +369,7 @@ export default function DualNewsStream({
                 </a>
               </div>
               <ul className="mt-3 divide-y divide-rule border-y border-rule">
-                {INBOUND_SOURCES.map((src) => (
+                {inboundSources.map((src) => (
                   <li key={src.name} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
                     <span className="font-semibold text-ink">{src.name}</span>
                     <span className="text-[10px] font-semibold tracking-micro uppercase text-muted">
