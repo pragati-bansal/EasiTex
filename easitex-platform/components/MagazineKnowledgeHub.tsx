@@ -33,13 +33,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-micro uppercase">
-            <a href="/rss.xml" className="text-forest hover:underline">
-              Subscribe via RSS (/rss.xml)
-            </a>
-            <span className="text-rule" aria-hidden="true">
-              |
-            </span>
-            <Link href="/knowledge-hub" className="text-ink hover:text-forest hover:underline">
+            <Link href="/knowledge-hub" className="text-forest hover:underline">
               Explore Full Knowledge Hub →
             </Link>
           </div>
@@ -78,11 +72,7 @@ export default function MagazineKnowledgeHub({ articles }: { articles: Article[]
             No EasiTex Original briefs published yet.
           </p>
           <p className="mt-2 text-sm text-muted">
-            Published articles from Supabase will appear here automatically and syndicate to{' '}
-            <a href="/rss.xml" className="font-semibold text-forest hover:underline">
-              /rss.xml
-            </a>
-            .
+            Published articles from the EasiTex editorial desk will appear here automatically.
           </p>
         </div>
       ) : visible.length === 0 ? (

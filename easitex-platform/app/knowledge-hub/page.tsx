@@ -39,19 +39,12 @@ export default async function KnowledgeHubPage({
               Search verified dispatches across EU ESPR regulations, wet-processing decarbonization, certification matrices, and fibre traceability technology.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tracking-micro uppercase">
-            <a href="/rss.xml" className="text-forest hover:underline">
-              Outbound Partner RSS (/rss.xml) ↗
-            </a>
-            <span className="text-rule">/</span>
-            <a href="/rss-wire.xml" className="text-muted hover:text-forest hover:underline">
-              Inbound Live Wire (/rss-wire.xml) ↗
-            </a>
-            <span className="text-rule">/</span>
-            <Link href="/rss-feeds" className="text-ink hover:text-forest hover:underline">
-              RSS Guide →
-            </Link>
-          </div>
+          <Link
+            href="/sustainability-score"
+            className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
+          >
+            Sustainability Scorer →
+          </Link>
         </div>
       </section>
 
@@ -64,7 +57,7 @@ export default async function KnowledgeHubPage({
       {/* Curated Global Textile Industry Wire */}
       <section id="textile-wire" className="bg-ivory py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <ExternalNewsWire items={wireItems} />
+          <ExternalNewsWire items={wireItems} showWireLink={false} />
         </div>
       </section>
     </div>

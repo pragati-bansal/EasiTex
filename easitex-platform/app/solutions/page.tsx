@@ -168,7 +168,62 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <ProductRoadmapSections bg="paper" />
+      {/* Compliance SaaS Architecture (#compliance-saas) */}
+      <section id="compliance-saas" className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+              03 · Compliance SaaS
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
+              Lot-level EU ESPR Digital Product Passports &amp; Chemical Conformance
+            </h2>
+            <p className="mt-4 text-base leading-[1.7] text-charcoal">
+              Structure fibre composition, spinning yields, ZDHC MRSL v3.1 chemical logs, and primary facility emissions alongside existing mill ERP workflows.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="border border-rule bg-ivory p-6">
+              <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                EU ESPR · 2027–2028
+              </p>
+              <h3 className="mt-2 font-serif text-xl font-bold text-ink">
+                Digital Product Passport Ledger
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                Bind country of ginning, spinning, dyeing, and GS1 Digital Link QR attributes directly to export garment batches.
+              </p>
+            </div>
+            <div className="border border-rule bg-ivory p-6">
+              <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                Wet Processing
+              </p>
+              <h3 className="mt-2 font-serif text-xl font-bold text-ink">
+                ZDHC MRSL &amp; PFAS Screening
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                Track supplier SDS declarations and chemical inventories against ZDHC MRSL v3.1 and EU REACH limits.
+              </p>
+            </div>
+            <div className="border border-rule bg-ivory p-6">
+              <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                Audit Scoring
+              </p>
+              <h3 className="mt-2 font-serif text-xl font-bold text-ink">
+                0–100 Compliance Scorer
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal">
+                Benchmark carbon, water/ZLD, chemical conformance, fibre circularity, and tier traceability before buyer audits.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="climate-tech">
+        <ProductRoadmapSections bg="ivory" />
+      </div>
     </div>
   );
 }

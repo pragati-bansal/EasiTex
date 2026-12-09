@@ -27,19 +27,19 @@ const TEXTILE_COLLAGE = [
     src: '/images/collage-beaming.jpg',
     fallback: '/images/panoramic-mill.jpg',
     alt: 'Industrial textile warp beaming lines running high-density dyed yarn',
-    frameClass: 'col-span-2 aspect-[16/9]',
+    frameClass: 'col-span-2 aspect-[16/10]',
   },
   {
     src: '/images/collage-warp.jpg',
     fallback: '/images/panoramic-inspection.jpg',
     alt: 'Hands crafting intricate woven textile motifs on stretched warp threads',
-    frameClass: 'aspect-[4/5]',
+    frameClass: 'aspect-[4/3]',
   },
   {
     src: '/images/collage-garment.jpg',
     fallback: '/images/panoramic-inspection.jpg',
     alt: 'Apparel makers stitching sustainable garments on a modern textile production floor',
-    frameClass: 'aspect-[4/5]',
+    frameClass: 'aspect-[4/3]',
   },
 ] as const;
 
@@ -101,7 +101,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           {/* Clean Compact Hero with Breathable Editorial Leading */}
           <div className="mx-auto max-w-4xl pb-5 pt-3 text-center">
-            <h1 className="mx-auto max-w-4xl font-serif text-2xl font-bold leading-[1.25] tracking-[-0.015em] text-ink sm:text-3xl md:text-4xl lg:text-[3.05rem]">
+            <h1 className="mx-auto max-w-4xl py-1 font-serif text-2xl font-bold leading-[1.26] tracking-[-0.015em] text-ink sm:text-3xl md:text-4xl lg:text-[3.05rem]">
               Making the Textile Industry More Transparent, Compliant and Sustainable.
             </h1>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-3.5">
@@ -121,11 +121,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* 2-Column Editorial Spread: Left Asymmetric Collage + Right Real-Time Textile Headlines */}
-          <div className="mt-9 grid grid-cols-1 items-stretch gap-8 border-t border-rule pt-9 lg:grid-cols-12 lg:gap-10">
-            {/* Left Column (lg:col-span-5): Clean Unlabelled 5-Photo Textile Collage */}
-            <div className="lg:col-span-5">
-              <div className="grid grid-cols-2 gap-2.5">
+          {/* 2-Column Editorial Spread: Compact Left Collage + Spacious Right Dispatches */}
+          <div className="mt-9 grid grid-cols-1 items-start gap-8 border-t border-rule pt-9 lg:grid-cols-[270px_1fr] lg:gap-10 xl:grid-cols-[300px_1fr] xl:gap-12">
+            {/* Compact Unlabelled 5-Photo Textile Collage */}
+            <div className="w-full sm:max-w-sm lg:max-w-none">
+              <div className="grid grid-cols-2 gap-2">
                 {TEXTILE_COLLAGE.map((photo) => (
                   <div
                     key={photo.src}
@@ -142,8 +142,8 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Column (lg:col-span-7): Interactive Dual-Feed News Stream */}
-            <div className="flex flex-col lg:col-span-7">
+            {/* Right Column: Clean Editorial Blog & Industry News Stream */}
+            <div className="flex min-w-0 flex-col">
               <DualNewsStream articles={articles} wireItems={wireItems} />
             </div>
           </div>
@@ -203,7 +203,7 @@ export default async function HomePage() {
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-10 lg:grid-cols-12">
             {/* Large Featured Tile */}
             <Link
-              href="/compliance-saas"
+              href="/solutions#compliance-saas"
               className="group flex h-full flex-col justify-between border border-rule bg-ivory p-6 transition-colors hover:border-forest sm:p-8 md:col-span-2 lg:col-span-5 lg:row-span-2"
             >
               <div>
@@ -255,7 +255,7 @@ export default async function HomePage() {
 
             {/* Standard Tile 1 */}
             <Link
-              href="/climate-tech"
+              href="/solutions#climate-tech"
               className="group flex h-full flex-col justify-between border border-rule bg-paper p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-4"
             >
               <div>
