@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import WatchDemoButton from '@/components/WatchDemoButton';
 import { formatDate } from '@/lib/format';
 import { SITE } from '@/lib/site';
@@ -21,12 +21,33 @@ const NAV_LINKS = [
   { href: '/about', label: 'About' },
 ];
 
-export default function MainNavClient({ articles }: { articles: SearchableArticle[] }) {
+export default function MainNavClient() {
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [articles, setArticles] = useState<SearchableArticle[]>([]);
+  const [searchLoaded, setSearchLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!searchOpen || searchLoaded) return;
+    let cancelled = false;
+    fetch('/api/search-index')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: SearchableArticle[]) => {
+        if (!cancelled && Array.isArray(data)) {
+          setArticles(data);
+          setSearchLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSearchLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchOpen, searchLoaded]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -256,7 +277,7 @@ export default function MainNavClient({ articles }: { articles: SearchableArticl
             })}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-col gap-4">
             <WatchDemoButton
               label="Watch Product Demo"
               variant="primary"

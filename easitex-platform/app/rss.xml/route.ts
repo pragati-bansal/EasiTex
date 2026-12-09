@@ -5,6 +5,6 @@ export const revalidate = 0;
 
 export const OPTIONS = createRssOptionsResponse;
 
-export async function GET() {
-  return createOutboundRssResponse('/rss.xml');
+export async function GET(req: Request) {
+  return createOutboundRssResponse('/rss.xml', req);
 }

@@ -13,7 +13,10 @@ export function escapeXml(s: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export function buildRss(articles: Article[]): string {
+export function buildRss(
+  articles: Article[],
+  selfPath: '/rss.xml' | '/api/rss/outbound' = '/rss.xml',
+): string {
   const items = articles
     .map((a) => {
       const link = `${SITE.url}/knowledge-hub/${encodeURIComponent(a.slug)}`;
@@ -37,12 +40,12 @@ export function buildRss(articles: Article[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>${escapeXml(`${SITE.name} — Editorial Feed`)}</title>
+    <title>${escapeXml(`${SITE.name} — Owner Editorial Feed`)}</title>
     <link>${escapeXml(SITE.url)}/knowledge-hub</link>
-    <description>${escapeXml(SITE.description)}</description>
+    <description>${escapeXml('Original sustainability insights, compliance briefs, and updates published directly by the EasiTex editorial desk.')}</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${escapeXml(SITE.url)}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${escapeXml(`${SITE.url}${selfPath}`)}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>

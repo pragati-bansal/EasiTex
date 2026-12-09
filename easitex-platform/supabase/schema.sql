@@ -206,3 +206,102 @@ drop policy if exists "admins read assessments" on public.sustainability_assessm
 create policy "admins read assessments" on public.sustainability_assessments
   for select to authenticated
   using (public.is_admin());
+
+-- ── RSS Feed Sources (`rss_feeds`, managed via /admin) ─────────────────
+create table if not exists public.rss_feeds (
+  id uuid primary key default gen_random_uuid(),
+  label text not null check (char_length(label) between 2 and 120),
+  default_source_name text not null check (char_length(default_source_name) between 2 and 100),
+  url text not null unique check (url ~* '^https?://'),
+  is_google_news boolean not null default false,
+  is_active boolean not null default true,
+  skip_keyword_filter boolean not null default false,
+  last_synced_at timestamptz,
+  last_status text,
+  last_item_count integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists rss_feeds_active_idx
+  on public.rss_feeds (is_active, created_at asc);
+
+alter table public.rss_feeds enable row level security;
+
+drop policy if exists "public reads active rss_feeds" on public.rss_feeds;
+create policy "public reads active rss_feeds" on public.rss_feeds
+  for select to anon, authenticated
+  using (is_active = true);
+
+drop policy if exists "admins read all rss_feeds" on public.rss_feeds;
+create policy "admins read all rss_feeds" on public.rss_feeds
+  for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "admins insert rss_feeds" on public.rss_feeds;
+create policy "admins insert rss_feeds" on public.rss_feeds
+  for insert to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "admins update rss_feeds" on public.rss_feeds;
+create policy "admins update rss_feeds" on public.rss_feeds
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "admins delete rss_feeds" on public.rss_feeds;
+create policy "admins delete rss_feeds" on public.rss_feeds
+  for delete to authenticated
+  using (public.is_admin());
+
+insert into public.rss_feeds (label, default_source_name, url, is_google_news, is_active, skip_keyword_filter)
+values
+  (
+    'Google News — Global Textile Compliance & DPP',
+    'Google News Textile Compliance',
+    'https://news.google.com/rss/search?q=("textile"+OR+"apparel"+OR+"garment")+("Digital+Product+Passport"+OR+"ESPR"+OR+"ZDHC"+OR+"compliance"+OR+"traceability")+when:3d&hl=en-US&gl=US&ceid=US:en',
+    true,
+    true,
+    false
+  ),
+  (
+    'Google News — Sustainable Materials & Circularity',
+    'Google News Sustainable Materials',
+    'https://news.google.com/rss/search?q=("sustainable+textile"+OR+"organic+cotton"+OR+"recycled+polyester"+OR+"textile+decarbonization"+OR+"GOTS"+OR+("GRS"+AND+"textile"))+when:3d&hl=en-US&gl=US&ceid=US:en',
+    true,
+    true,
+    false
+  ),
+  (
+    'Google News — India Textile & Apparel Exports',
+    'Google News India Textiles',
+    'https://news.google.com/rss/search?q=("Indian+textile"+OR+"apparel+exports"+OR+"Tiruppur"+OR+"Surat+textile")+("sustainability"+OR+"EU"+OR+"compliance"+OR+"mills")+when:3d&hl=en-IN&gl=IN&ceid=IN:en',
+    true,
+    true,
+    false
+  ),
+  (
+    'The Indian Textile Journal',
+    'The Indian Textile Journal',
+    'https://indiantextilejournal.com/feed',
+    false,
+    true,
+    false
+  ),
+  (
+    'Textile South Asia',
+    'Textile South Asia',
+    'https://textilesouthasia.com/feed',
+    false,
+    true,
+    false
+  ),
+  (
+    'Apparel Views',
+    'Apparel Views',
+    'https://apparelviews.com/feed',
+    false,
+    true,
+    false
+  )
+on conflict (url) do nothing;

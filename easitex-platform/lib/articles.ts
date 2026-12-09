@@ -1,5 +1,9 @@
-import { getServerClient } from './supabase';
+import { unstable_cache } from 'next/cache';
+import { getCacheableServerClient, getServerClient } from './supabase';
 import type { Article, Category, ExternalNewsItem } from './types';
+
+const LIST_COLUMNS =
+  'id, title, slug, summary, cover_image_url, category, author_name, source_attribution, tags, read_time_minutes, is_featured, published, published_at, created_at';
 
 function sortEditorial(articles: Article[]): Article[] {
   return [...articles].sort((a, b) => {
@@ -10,51 +14,47 @@ function sortEditorial(articles: Article[]): Article[] {
   });
 }
 
+const getAllPublishedArticlesCached = unstable_cache(
+  async (): Promise<Article[]> => {
+    try {
+      const sb = getCacheableServerClient();
+      if (!sb) return [];
+      const { data, error } = await sb
+        .from('easitex_posts')
+        .select(LIST_COLUMNS)
+        .eq('published', true)
+        .order('is_featured', { ascending: false })
+        .order('published_at', { ascending: false });
+      if (!error && data) {
+        return sortEditorial(
+          data.map((row) => ({
+            ...(row as Omit<Article, 'content'>),
+            content: '',
+          })),
+        );
+      }
+      if (error) console.error('easitex_posts query failed:', error.message);
+    } catch (err) {
+      console.error('easitex_posts fetch threw:', err instanceof Error ? err.message : err);
+    }
+    return [];
+  },
+  ['published-articles-all'],
+  { revalidate: 60, tags: ['editorial'] },
+);
+
 /**
  * Fetches published EasiTex Original blog posts from Supabase (`easitex_posts`).
- * Returns [] cleanly when Supabase is unconfigured or no posts have been published yet.
+ * Cached for 60s and revalidated immediately via tag `editorial` on admin edits.
  */
 export async function getPublishedArticles(limit?: number): Promise<Article[]> {
-  try {
-    const sb = getServerClient();
-    if (!sb) return [];
-    let q = sb
-      .from('easitex_posts')
-      .select('*')
-      .eq('published', true)
-      .order('is_featured', { ascending: false })
-      .order('published_at', { ascending: false });
-    if (limit) q = q.limit(limit);
-    const { data, error } = await q;
-    if (!error && data) {
-      return sortEditorial(data as Article[]);
-    }
-    if (error) console.error('easitex_posts query failed:', error.message);
-  } catch (err) {
-    console.error('easitex_posts fetch threw:', err instanceof Error ? err.message : err);
-  }
-  return [];
+  const all = await getAllPublishedArticlesCached();
+  return limit ? all.slice(0, limit) : all;
 }
 
 export async function getPublishedArticlesByCategory(category: Category): Promise<Article[]> {
-  try {
-    const sb = getServerClient();
-    if (!sb) return [];
-    const { data, error } = await sb
-      .from('easitex_posts')
-      .select('*')
-      .eq('published', true)
-      .eq('category', category)
-      .order('is_featured', { ascending: false })
-      .order('published_at', { ascending: false });
-    if (!error && data) {
-      return sortEditorial(data as Article[]);
-    }
-    if (error) console.error('easitex_posts category query failed:', error.message);
-  } catch (err) {
-    console.error('easitex_posts category fetch threw:', err instanceof Error ? err.message : err);
-  }
-  return [];
+  const all = await getAllPublishedArticlesCached();
+  return all.filter((a) => a.category === category);
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
@@ -93,77 +93,86 @@ export async function getRelatedArticles(article: Article, limit = 3): Promise<A
   return [...sameCategory, ...others].slice(0, limit);
 }
 
-/**
- * Fetches live textile wire items in real time (`cache: 'no-store'`, 5s per-feed timeout),
- * merged with approved Supabase `external_news` rows (excluding any synthetic/legacy seed URLs).
- */
-export async function getExternalNews(limit = 9): Promise<ExternalNewsItem[]> {
-  try {
-    const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
-    const { decodeHtmlEntities } = await import('./sanitize');
+const getExternalNewsPoolCached = unstable_cache(
+  async (): Promise<ExternalNewsItem[]> => {
+    try {
+      const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
+      const { decodeHtmlEntities } = await import('./sanitize');
 
-    const [liveReport, dbRows] = await Promise.all([
-      aggregateTextileNews().catch(() => null),
-      (async () => {
-        try {
-          const sb = getServerClient();
-          if (!sb) return [] as ExternalNewsItem[];
-          const { data, error } = await sb
-            .from('external_news')
-            .select('*')
-            .eq('is_approved', true)
-            .order('published_at', { ascending: false })
-            .limit(limit * 3);
-          if (error || !data) return [] as ExternalNewsItem[];
-          return data as ExternalNewsItem[];
-        } catch {
-          return [] as ExternalNewsItem[];
-        }
-      })(),
-    ]);
+      const [liveReport, dbRows] = await Promise.all([
+        aggregateTextileNews().catch(() => null),
+        (async () => {
+          try {
+            const sb = getCacheableServerClient();
+            if (!sb) return [] as ExternalNewsItem[];
+            const { data, error } = await sb
+              .from('external_news')
+              .select('*')
+              .eq('is_approved', true)
+              .order('published_at', { ascending: false })
+              .limit(60);
+            if (error || !data) return [] as ExternalNewsItem[];
+            return data as ExternalNewsItem[];
+          } catch {
+            return [] as ExternalNewsItem[];
+          }
+        })(),
+      ]);
 
-    const seenUrls = new Set<string>();
-    const combined: ExternalNewsItem[] = [];
+      const seenUrls = new Set<string>();
+      const combined: ExternalNewsItem[] = [];
 
-    dbRows.forEach((row) => {
-      const cleanTitle = decodeHtmlEntities(row.title);
-      const cleanSource = decodeHtmlEntities(row.source_name);
-      if (!seenUrls.has(row.source_url) && isTextileRelevant(cleanTitle)) {
-        seenUrls.add(row.source_url);
-        combined.push({
-          ...row,
-          title: cleanTitle,
-          source_name: cleanSource,
-        });
-      }
-    });
-
-    if (liveReport && liveReport.items.length > 0) {
-      liveReport.items.forEach((item, idx) => {
-        if (!seenUrls.has(item.source_url)) {
-          seenUrls.add(item.source_url);
+      dbRows.forEach((row) => {
+        const cleanTitle = decodeHtmlEntities(row.title);
+        const cleanSource = decodeHtmlEntities(row.source_name);
+        if (!seenUrls.has(row.source_url) && isTextileRelevant(cleanTitle)) {
+          seenUrls.add(row.source_url);
           combined.push({
-            id: `live-${idx}-${Buffer.from(item.source_url).toString('base64url').slice(0, 10)}`,
-            title: item.title,
-            source_name: item.source_name,
-            source_url: item.source_url,
-            category: item.category,
-            ...(item.image_url ? { image_url: item.image_url } : {}),
-            published_at: item.published_at,
-            is_approved: true,
+            ...row,
+            title: cleanTitle,
+            source_name: cleanSource,
           });
         }
       });
-    }
 
-    combined.sort(
-      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
-    );
-    return combined.slice(0, limit);
-  } catch (err) {
-    console.error('external news aggregation failed:', err instanceof Error ? err.message : err);
-    return [];
-  }
+      if (liveReport && liveReport.items.length > 0) {
+        liveReport.items.forEach((item, idx) => {
+          if (!seenUrls.has(item.source_url)) {
+            seenUrls.add(item.source_url);
+            combined.push({
+              id: `live-${idx}-${Buffer.from(item.source_url).toString('base64url').slice(0, 10)}`,
+              title: item.title,
+              source_name: item.source_name,
+              source_url: item.source_url,
+              category: item.category,
+              ...(item.image_url ? { image_url: item.image_url } : {}),
+              published_at: item.published_at,
+              is_approved: true,
+            });
+          }
+        });
+      }
+
+      combined.sort(
+        (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+      );
+      return combined.slice(0, 60);
+    } catch (err) {
+      console.error('external news aggregation failed:', err instanceof Error ? err.message : err);
+      return [];
+    }
+  },
+  ['external-wire-news-pool'],
+  { revalidate: 300, tags: ['wire-news'] },
+);
+
+/**
+ * Returns live textile wire items cached for 5 minutes (revalidated immediately on
+ * admin sync or manual Refresh), merged with approved Supabase `external_news` rows.
+ */
+export async function getExternalNews(limit = 9): Promise<ExternalNewsItem[]> {
+  const pool = await getExternalNewsPoolCached();
+  return pool.slice(0, limit);
 }
 
 /** Alias used by the Homepage live textile intelligence stream. */

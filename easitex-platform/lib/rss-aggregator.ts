@@ -1,50 +1,13 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
+import { unstable_cache } from 'next/cache';
+import { TEXTILE_FEEDS, type FeedSource } from './default-feeds';
 import { safeHttpUrl } from './safe-url';
 import { sanitizeText } from './sanitize';
-import type { WireCategory } from './types';
+import { getCacheableServerClient } from './supabase';
+import type { RssFeedRecord, WireCategory } from './types';
 
-export interface FeedSource {
-  label: string;
-  defaultSourceName: string;
-  url: string;
-  isGoogleNews?: boolean;
-}
-
-export const TEXTILE_FEEDS: FeedSource[] = [
-  {
-    label: 'Google News — Global Textile Compliance & DPP',
-    defaultSourceName: 'Google News Textile Compliance',
-    url: 'https://news.google.com/rss/search?q=("textile"+OR+"apparel"+OR+"garment")+("Digital+Product+Passport"+OR+"ESPR"+OR+"ZDHC"+OR+"compliance"+OR+"traceability")+when:3d&hl=en-US&gl=US&ceid=US:en',
-    isGoogleNews: true,
-  },
-  {
-    label: 'Google News — Sustainable Materials & Circularity',
-    defaultSourceName: 'Google News Sustainable Materials',
-    url: 'https://news.google.com/rss/search?q=("sustainable+textile"+OR+"organic+cotton"+OR+"recycled+polyester"+OR+"textile+decarbonization"+OR+"GOTS"+OR+("GRS"+AND+"textile"))+when:3d&hl=en-US&gl=US&ceid=US:en',
-    isGoogleNews: true,
-  },
-  {
-    label: 'Google News — India Textile & Apparel Exports',
-    defaultSourceName: 'Google News India Textiles',
-    url: 'https://news.google.com/rss/search?q=("Indian+textile"+OR+"apparel+exports"+OR+"Tiruppur"+OR+"Surat+textile")+("sustainability"+OR+"EU"+OR+"compliance"+OR+"mills")+when:3d&hl=en-IN&gl=IN&ceid=IN:en',
-    isGoogleNews: true,
-  },
-  {
-    label: 'The Indian Textile Journal',
-    defaultSourceName: 'The Indian Textile Journal',
-    url: 'https://indiantextilejournal.com/feed',
-  },
-  {
-    label: 'Textile South Asia',
-    defaultSourceName: 'Textile South Asia',
-    url: 'https://textilesouthasia.com/feed',
-  },
-  {
-    label: 'Apparel Views',
-    defaultSourceName: 'Apparel Views',
-    url: 'https://apparelviews.com/feed',
-  },
-];
+export { TEXTILE_FEEDS, type FeedSource };
 
 const EXPLICIT_TEXTILE_PATTERNS: RegExp[] = [
   /\btextiles?\b/i,
@@ -103,13 +66,59 @@ export interface AggregatedExternalNews {
   is_approved: boolean;
 }
 
+export interface FeedSyncStatus {
+  id?: string;
+  label: string;
+  url: string;
+  ok: boolean;
+  itemCount: number;
+  error?: string;
+}
+
 export interface AggregationReport {
   feedsAttempted: number;
   feedsSucceeded: number;
   feedsFailed: { label: string; reason: string }[];
+  feedStatuses: FeedSyncStatus[];
   rawCount: number;
   filteredCount: number;
   items: AggregatedExternalNews[];
+}
+
+async function fetchActiveFeedSourcesUncached(client?: SupabaseClient | null): Promise<FeedSource[]> {
+  try {
+    const sb = client ?? getCacheableServerClient();
+    if (!sb) return TEXTILE_FEEDS;
+    const { data, error } = await sb
+      .from('rss_feeds')
+      .select('id, label, default_source_name, url, is_google_news, is_active, skip_keyword_filter')
+      .eq('is_active', true)
+      .order('created_at', { ascending: true });
+    if (error || !data || data.length === 0) {
+      return TEXTILE_FEEDS;
+    }
+    return (data as RssFeedRecord[]).map((row) => ({
+      id: row.id,
+      label: row.label,
+      defaultSourceName: row.default_source_name,
+      url: row.url,
+      isGoogleNews: row.is_google_news,
+      skipKeywordFilter: row.skip_keyword_filter,
+    }));
+  } catch {
+    return TEXTILE_FEEDS;
+  }
+}
+
+const getCachedActiveFeedSources = unstable_cache(
+  () => fetchActiveFeedSourcesUncached(null),
+  ['active-rss-feeds'],
+  { revalidate: 300, tags: ['wire-news'] },
+);
+
+export async function getActiveFeedSources(client?: SupabaseClient | null): Promise<FeedSource[]> {
+  if (client) return fetchActiveFeedSourcesUncached(client);
+  return getCachedActiveFeedSources();
 }
 
 function canonicalizeUrl(raw: string): string | null {
@@ -230,9 +239,9 @@ function extractMediaImage(item: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews[]> {
+export async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews[]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 2500);
 
   try {
     const res = await fetch(feed.url, {
@@ -282,7 +291,7 @@ async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews
         extractText(item.description) || extractText(item.summary),
         320,
       );
-      if (!isTextileRelevant(title, snippet)) continue;
+      if (!feed.skipKeywordFilter && !isTextileRelevant(title, snippet)) continue;
 
       const rawDate = extractText(item.pubDate) || extractText(item.published) || extractText(item.updated);
       const parsedDate = rawDate ? new Date(rawDate) : new Date();
@@ -309,22 +318,40 @@ async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews
   }
 }
 
-export async function aggregateTextileNews(): Promise<AggregationReport> {
-  const settled = await Promise.allSettled(TEXTILE_FEEDS.map((f) => fetchSingleFeed(f)));
+export async function aggregateTextileNews(client?: SupabaseClient | null): Promise<AggregationReport> {
+  const feeds = await getActiveFeedSources(client);
+  const settled = await Promise.allSettled(feeds.map((f) => fetchSingleFeed(f)));
 
   let feedsSucceeded = 0;
   const feedsFailed: { label: string; reason: string }[] = [];
+  const feedStatuses: FeedSyncStatus[] = [];
   const allItems: AggregatedExternalNews[] = [];
 
   settled.forEach((result, idx) => {
-    const feed = TEXTILE_FEEDS[idx];
+    const feed = feeds[idx];
     if (result.status === 'fulfilled') {
       feedsSucceeded += 1;
       allItems.push(...result.value);
+      feedStatuses.push({
+        ...(feed.id ? { id: feed.id } : {}),
+        label: feed.label,
+        url: feed.url,
+        ok: true,
+        itemCount: result.value.length,
+      });
     } else {
+      const reason = result.reason instanceof Error ? result.reason.message : 'Feed fetch failed';
       feedsFailed.push({
         label: feed.label,
-        reason: result.reason instanceof Error ? result.reason.message : 'Feed fetch failed',
+        reason,
+      });
+      feedStatuses.push({
+        ...(feed.id ? { id: feed.id } : {}),
+        label: feed.label,
+        url: feed.url,
+        ok: false,
+        itemCount: 0,
+        error: reason,
       });
     }
   });
@@ -345,9 +372,10 @@ export async function aggregateTextileNews(): Promise<AggregationReport> {
   }
 
   return {
-    feedsAttempted: TEXTILE_FEEDS.length,
+    feedsAttempted: feeds.length,
     feedsSucceeded,
     feedsFailed,
+    feedStatuses,
     rawCount: allItems.length,
     filteredCount: deduped.length,
     items: deduped.slice(0, 60),

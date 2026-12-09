@@ -7,9 +7,11 @@ import { CATEGORIES, type Article, type Category } from '@/lib/types';
 export default function ArchiveExplorer({
   articles,
   initialQuery = '',
+  compact = false,
 }: {
   articles: Article[];
   initialQuery?: string;
+  compact?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<'All' | Category>('All');
@@ -75,7 +77,11 @@ export default function ArchiveExplorer({
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={`mt-5 grid grid-cols-1 gap-6 ${
+            compact ? 'sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
           {results.map((a) => (
             <ArticleCard key={a.id} article={a} />
           ))}

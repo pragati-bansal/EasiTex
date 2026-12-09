@@ -61,6 +61,39 @@ export interface ExternalNewsItem {
   created_at?: string;
 }
 
+export interface RssFeedRecord {
+  id: string;
+  label: string;
+  default_source_name: string;
+  url: string;
+  is_google_news: boolean;
+  is_active: boolean;
+  skip_keyword_filter: boolean;
+  last_synced_at: string | null;
+  last_status: string | null;
+  last_item_count: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SubscriberRecord {
+  id: string;
+  email: string;
+  source: string;
+  created_at: string;
+}
+
+export interface AssessmentRecord {
+  id: string;
+  verification_id: string;
+  sku_name: string;
+  mill_name: string;
+  total_score: number;
+  grade: 'A' | 'B' | 'C' | 'D';
+  verdict: string;
+  created_at: string;
+}
+
 export interface FormState {
   ok: boolean;
   message: string;
