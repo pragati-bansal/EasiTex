@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Suspense } from 'react';
 import './globals.css';
-import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import Navbar from '@/components/Navbar';
+import NavigationProgress from '@/components/NavigationProgress';
 import { SITE } from '@/lib/site';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -16,6 +18,7 @@ const newsreader = Newsreader({
   style: ['normal', 'italic'],
   variable: '--font-newsreader',
   display: 'swap',
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -38,6 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${jakarta.variable} ${newsreader.variable}`}>
       <body className="flex min-h-screen flex-col overflow-x-hidden bg-ivory text-ink">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

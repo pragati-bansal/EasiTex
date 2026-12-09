@@ -18,7 +18,8 @@ export default function LiveWireControls({
   const [isPending, startTransition] = useTransition();
 
   function refreshWire() {
-    startTransition(() => {
+    startTransition(async () => {
+      await fetch('/api/wire/refresh', { method: 'POST' }).catch(() => null);
       router.refresh();
     });
   }

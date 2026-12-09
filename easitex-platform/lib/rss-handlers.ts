@@ -1,35 +1,106 @@
 import { getExternalNews, getPublishedArticles } from './articles';
-import { buildOutboundRss } from './rss';
+import { buildRss, buildWireRss } from './rss';
+import { buildUnifiedFeedItems, renderRssFeedHtml } from './rss-html';
 import { SEED_ARTICLES, SEED_EXTERNAL_NEWS } from './seed';
+import { SITE } from './site';
 
-export const RSS_CORS_HEADERS: Record<string, string> = {
-  'Content-Type': 'application/xml; charset=utf-8',
+const BASE_FEED_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store, max-age=0',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
   'X-Content-Type-Options': 'nosniff',
+  Vary: 'Accept, Sec-Fetch-Dest, Sec-Fetch-Mode',
+};
+
+export const RSS_CORS_HEADERS: Record<string, string> = {
+  ...BASE_FEED_HEADERS,
+  'Content-Type': 'application/xml; charset=utf-8',
+};
+
+const RSS_HTML_HEADERS: Record<string, string> = {
+  ...BASE_FEED_HEADERS,
+  'Content-Type': 'text/html; charset=utf-8',
 };
 
 export function createRssOptionsResponse() {
   return new Response(null, { status: 204, headers: RSS_CORS_HEADERS });
 }
 
+/**
+ * Serves a readable HTML view only for interactive browser document navigations
+ * (unless `?format=xml` or `?raw=1` is requested). RSS readers, `curl`, and
+ * `fetch()` callers receive standard RSS 2.0 XML.
+ */
+export function wantsHtmlFeedView(req?: Request): boolean {
+  if (!req) return false;
+  try {
+    const url = new URL(req.url);
+    const format = url.searchParams.get('format')?.toLowerCase();
+    if (format === 'xml' || url.searchParams.get('raw') === '1') return false;
+    if (format === 'html') return true;
+  } catch {
+    // Ignore malformed URLs and fall back to header inspection.
+  }
+
+  const accept = (req.headers.get('accept') ?? '').toLowerCase();
+  const secFetchDest = (req.headers.get('sec-fetch-dest') ?? '').toLowerCase();
+  const secFetchMode = (req.headers.get('sec-fetch-mode') ?? '').toLowerCase();
+
+  return (
+    accept.includes('text/html') &&
+    (secFetchDest === 'document' || secFetchMode === 'navigate')
+  );
+}
+
 export async function createOutboundRssResponse(
   selfPath: '/rss.xml' | '/api/rss/outbound',
+  req?: Request,
 ) {
   let articles = SEED_ARTICLES.filter((a) => a.published).slice(0, 20);
-  let wireItems = SEED_EXTERNAL_NEWS.slice(0, 25);
   try {
-    const [fetchedArticles, fetchedWire] = await Promise.all([
-      getPublishedArticles(20),
-      getExternalNews(25),
-    ]);
-    articles = fetchedArticles;
-    wireItems = fetchedWire;
+    articles = await getPublishedArticles(20);
   } catch (err) {
     console.error(`${selfPath} fallback activated:`, err instanceof Error ? err.message : err);
   }
-  return new Response(buildOutboundRss(articles, wireItems, selfPath), {
+
+  if (wantsHtmlFeedView(req)) {
+    const html = renderRssFeedHtml({
+      badge: '02 · Owner Editorial Feed · RSS 2.0',
+      title: `${SITE.name} — Owner Editorial & Compliance Feed`,
+      description:
+        'Original sustainability insights, compliance briefs, and updates published directly by the EasiTex owner.',
+      selfPath,
+      items: buildUnifiedFeedItems(articles, []),
+    });
+    return new Response(html, { headers: RSS_HTML_HEADERS });
+  }
+
+  return new Response(buildRss(articles, selfPath), {
+    headers: RSS_CORS_HEADERS,
+  });
+}
+
+export async function createWireRssResponse(req?: Request) {
+  let items = SEED_EXTERNAL_NEWS;
+  try {
+    items = await getExternalNews(50);
+  } catch (err) {
+    console.error('rss-wire.xml fallback activated:', err instanceof Error ? err.message : err);
+  }
+
+  if (wantsHtmlFeedView(req)) {
+    const html = renderRssFeedHtml({
+      badge: '01 · Inbound Live Wire · RSS 2.0',
+      title: `${SITE.name} — Global Textile Wire`,
+      description:
+        'Curated global and Indian sustainable textile industry news wire aggregated in real time by EasiTex.',
+      selfPath: '/rss-wire.xml',
+      items: buildUnifiedFeedItems([], items),
+    });
+    return new Response(html, { headers: RSS_HTML_HEADERS });
+  }
+
+  return new Response(buildWireRss(items), {
     headers: RSS_CORS_HEADERS,
   });
 }

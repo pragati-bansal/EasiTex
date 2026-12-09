@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import WatchDemoButton from '@/components/WatchDemoButton';
 import WireImage from '@/components/WireImage';
 
 const PRODUCT_PILLARS = [
@@ -24,13 +23,12 @@ export default function ProductRoadmapSections({ bg = 'ivory' }: { bg?: 'ivory' 
   const sectionBg = bg === 'paper' ? 'bg-paper' : 'bg-ivory';
 
   return (
-    <section className={`border-b border-rule ${sectionBg} py-12 sm:py-16 lg:py-20`}>
+    <section className={`border-t border-rule ${sectionBg} py-12 sm:py-16 lg:py-20`}>
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-        {/* 04 · THE PRODUCT */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="lg:col-span-6">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              04 · THE PRODUCT
+              Hardware &amp; App Pairing
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold leading-[1.15] tracking-editorial text-ink sm:text-4xl">
               Handheld optical fibre scanner paired with the compliance app
@@ -48,14 +46,13 @@ export default function ProductRoadmapSections({ bg = 'ivory' }: { bg?: 'ivory' 
               ))}
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <div className="mt-6">
               <Link
-                href="/sustainability-score"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink sm:w-auto"
+                href="/solutions#traceability"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink bg-paper px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
               >
-                Sustainability Score Calculator →
+                Explore Chain of Custody Architecture →
               </Link>
-              <WatchDemoButton label="Watch Product Demo" variant="outline" className="w-full sm:w-auto" />
             </div>
           </div>
 

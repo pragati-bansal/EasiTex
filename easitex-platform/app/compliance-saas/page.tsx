@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import WatchDemoButton from '@/components/WatchDemoButton';
 
 export const metadata: Metadata = {
   title: 'Compliance SaaS',
@@ -70,9 +69,8 @@ export default function ComplianceSaasPage() {
                 href="/sustainability-score"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-6 py-3 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
               >
-                Sustainability Score Calculator →
+                Launch Score Calculator →
               </Link>
-              <WatchDemoButton label="Watch Product Demo" variant="outline" />
             </div>
           </div>
         </div>
@@ -127,26 +125,6 @@ export default function ComplianceSaasPage() {
                 <p className="mt-2 text-sm leading-relaxed text-charcoal">{w.body}</p>
               </div>
             ))}
-          </div>
-
-          <div className="mt-10 flex flex-col items-start justify-between gap-6 border border-rule bg-ivory p-6 sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                Self-Service Lot Diagnostics
-              </p>
-              <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
-                Generate a 0–100 Sustainability &amp; EU Compliance Score
-              </h3>
-              <p className="mt-1.5 max-w-xl text-sm text-charcoal">
-                Enter fibre mix, energy intensity, water/ZLD status, chemical certifications, and tier traceability directly.
-              </p>
-            </div>
-            <Link
-              href="/sustainability-score"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
-            >
-              Open Score Calculator →
-            </Link>
           </div>
         </div>
       </section>

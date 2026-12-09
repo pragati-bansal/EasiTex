@@ -49,3 +49,30 @@ export function validateArticle(a: {
   }
   return e;
 }
+
+export function validateRssFeed(f: {
+  label: string;
+  default_source_name: string;
+  url: string;
+}): Record<string, string> {
+  const e: Record<string, string> = {};
+  const label = f.label.trim();
+  const source = f.default_source_name.trim();
+  const rawUrl = f.url.trim();
+
+  if (label.length < 2 || label.length > 120) {
+    e.label = 'Feed label must be 2 to 120 characters.';
+  }
+  if (source.length < 2 || source.length > 100) {
+    e.default_source_name = 'Source attribution name must be 2 to 100 characters.';
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      e.url = 'Feed URL must start with https:// or http://.';
+    }
+  } catch {
+    e.url = 'Enter a valid RSS or Atom feed URL.';
+  }
+  return e;
+}

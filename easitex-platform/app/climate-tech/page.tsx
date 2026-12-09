@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import ProductRoadmapSections from '@/components/ProductRoadmapSections';
 import WatchDemoButton from '@/components/WatchDemoButton';
 
 export const metadata: Metadata = {
@@ -61,12 +61,6 @@ export default function ClimateTechPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-3.5">
               <WatchDemoButton label="Watch Product Demo" variant="primary" />
-              <Link
-                href="/sustainability-score"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink bg-paper px-6 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist"
-              >
-                Sustainability Score Calculator →
-              </Link>
             </div>
           </div>
         </div>
@@ -95,6 +89,8 @@ export default function ClimateTechPage() {
           </div>
         </div>
       </section>
+
+      <ProductRoadmapSections bg="paper" />
     </div>
   );
 }

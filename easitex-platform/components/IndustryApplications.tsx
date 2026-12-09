@@ -116,10 +116,10 @@ export default function IndustryApplications() {
             {current.headline}
           </h3>
           <Link
-            href="/solutions"
+            href="/compliance-saas"
             className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
           >
-            Explore Workflow →
+            Explore Compliance SaaS →
           </Link>
         </div>
 

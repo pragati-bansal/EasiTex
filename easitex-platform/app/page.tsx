@@ -1,28 +1,14 @@
 import Link from 'next/link';
 import DualNewsStream from '@/components/DualNewsStream';
-import IndustryApplications from '@/components/IndustryApplications';
-import MagazineKnowledgeHub from '@/components/MagazineKnowledgeHub';
-import ProductRoadmapSections from '@/components/ProductRoadmapSections';
-import WatchDemoButton from '@/components/WatchDemoButton';
+import HomeHeroShowcase from '@/components/HomeHeroShowcase';
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
+import { getActiveFeedSources } from '@/lib/rss-aggregator';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-const TEXTILE_COLLAGE = [
-  {
-    src: '/images/collage-handloom.jpg',
-    fallback: '/images/panoramic-looms.jpg',
-    alt: 'Artisan weaving natural yarn on a traditional wooden handloom',
-    frameClass: 'aspect-[4/3]',
-  },
-  {
-    src: '/images/collage-cotton.jpg',
-    fallback: '/images/panoramic-cotton.jpg',
-    alt: 'Raw organic cotton bolls showcasing natural unbleached fibre provenance',
-    frameClass: 'aspect-[4/3]',
-  },
+const EDITORIAL_FRAMES = [
   {
     src: '/images/collage-beaming.jpg',
     fallback: '/images/panoramic-mill.jpg',
@@ -30,54 +16,18 @@ const TEXTILE_COLLAGE = [
     frameClass: 'col-span-2 aspect-[16/9]',
   },
   {
-    src: '/images/collage-warp.jpg',
-    fallback: '/images/panoramic-inspection.jpg',
-    alt: 'Hands crafting intricate woven textile motifs on stretched warp threads',
-    frameClass: 'aspect-[4/5]',
+    src: '/images/collage-handloom.jpg',
+    fallback: '/images/panoramic-looms.jpg',
+    alt: 'Artisan weaving natural yarn on a traditional wooden handloom',
+    frameClass: 'aspect-[4/3]',
   },
   {
     src: '/images/collage-garment.jpg',
     fallback: '/images/panoramic-inspection.jpg',
     alt: 'Apparel makers stitching sustainable garments on a modern textile production floor',
-    frameClass: 'aspect-[4/5]',
+    frameClass: 'aspect-[4/3]',
   },
 ] as const;
-
-const POSITIONING_PILLARS = [
-  {
-    code: '01',
-    title: 'AI-Powered Compliance SaaS',
-    body: 'Translate EU ESPR Digital Product Passports, ZDHC MRSL chemical logs, and buyer RSLs into structured lot-level readiness.',
-  },
-  {
-    code: '02',
-    title: 'Industry Knowledge Hub',
-    body: 'Independent reporting, cluster decarbonization benchmarks, and practical certification blueprints built for textile teams.',
-  },
-  {
-    code: '03',
-    title: 'Climate-Tech Material Verification',
-    body: 'Connect digital ERP mass-balance records with next-phase handheld NIR fibre screening and primary facility LCA accounting.',
-  },
-];
-
-const WORKFLOW_STAGES = [
-  {
-    step: '01',
-    title: 'Connect Material & Supply-Chain Data',
-    body: 'Ingest yarn lot records, dyehouse chemical SDS logs, captive renewable power wheeling, and Tier-2 job-worker declarations.',
-  },
-  {
-    step: '02',
-    title: 'Map Regulatory & Sustainability Rules',
-    body: 'Crosswalk incoming records automatically against EU Digital Product Passports, ZDHC MRSL v3.1, GOTS 7.0, and buyer RSLs.',
-  },
-  {
-    step: '03',
-    title: 'Turn Intelligence into Verified Export Decisions',
-    body: 'Generate machine-readable passport payloads, flag missing lot evidence early, and prove primary carbon intensity to buyers.',
-  },
-];
 
 const FRAMEWORKS = [
   'EU ESPR / DPP',
@@ -88,48 +38,73 @@ const FRAMEWORKS = [
   'ISO 14040 LCA',
 ];
 
+function ArrowUpRightIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17L17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  );
+}
+
 export default async function HomePage() {
-  const [articles, wireItems] = await Promise.all([
+  const [articles, wireItems, activeFeeds] = await Promise.all([
     getPublishedArticles(),
     getTextileWireNews(6),
+    getActiveFeedSources(),
   ]);
 
   return (
     <>
-      {/* 1. HERO + SPLIT EDITORIAL SHOWCASE: LEFT PHOTO COLLAGE + RIGHT LIVE WIRE (#FAF9F5) */}
-      <section className="border-b border-rule bg-ivory pb-12 pt-7 sm:pb-14 sm:pt-9">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          {/* Clean Compact Hero with Breathable Editorial Leading */}
-          <div className="mx-auto max-w-4xl pb-5 pt-3 text-center">
-            <h1 className="mx-auto max-w-4xl font-serif text-2xl font-bold leading-[1.25] tracking-[-0.015em] text-ink sm:text-3xl md:text-4xl lg:text-[3.05rem]">
-              Making the Textile Industry More Transparent, Compliant and Sustainable.
-            </h1>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-3.5">
-              <Link
-                href="/sustainability-score"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink sm:w-auto"
-              >
-                Sustainability Score Calculator
-              </Link>
-              <Link
-                href="/solutions"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink/15 bg-sage px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-[#111827] transition-colors hover:bg-forest hover:text-white sm:w-auto"
-              >
-                Explore EasiTex
-              </Link>
-              <WatchDemoButton label="Watch Product Demo" variant="outline" className="w-full sm:w-auto" />
-            </div>
-          </div>
+      {/* 1. ASYMMETRIC HERO SHOWCASE (#FAF9F5) */}
+      <HomeHeroShowcase />
 
-          {/* 2-Column Editorial Spread: Left Asymmetric Collage + Right Real-Time Textile Headlines */}
-          <div className="mt-9 grid grid-cols-1 items-stretch gap-8 border-t border-rule pt-9 lg:grid-cols-12 lg:gap-10">
-            {/* Left Column (lg:col-span-5): Clean Unlabelled 5-Photo Textile Collage */}
-            <div className="lg:col-span-5">
-              <div className="grid grid-cols-2 gap-2.5">
-                {TEXTILE_COLLAGE.map((photo) => (
+      {/* 2. EDITORIAL SPREAD & LIVE TEXTILE INTELLIGENCE (#FAF9F5) */}
+      <section className="border-b border-rule bg-ivory py-12 sm:py-16">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="flex flex-col gap-7 lg:sticky lg:top-24 lg:col-span-5">
+              <div>
+                <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
+                  Editorial &amp; Market Wire
+                </p>
+                <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
+                  Real-time compliance &amp; supply-chain briefings
+                </h2>
+                <p className="mt-3 text-sm leading-[1.7] text-charcoal">
+                  Follow EasiTex original regulatory analyses alongside live dispatches from global and Indian textile trade desks.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <Link
+                    href="/knowledge-hub"
+                    className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
+                  >
+                    Open Knowledge Hub →
+                  </Link>
+                  <Link
+                    href="/solutions"
+                    className="text-xs font-semibold tracking-micro uppercase text-ink hover:text-forest hover:underline"
+                  >
+                    Explore EasiTex →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {EDITORIAL_FRAMES.map((photo) => (
                   <div
                     key={photo.src}
-                    className={`group overflow-hidden rounded-sm bg-newsprint ${photo.frameClass}`}
+                    className={`group overflow-hidden rounded-2xl border border-rule bg-newsprint ${photo.frameClass}`}
                   >
                     <WireImage
                       src={photo.src}
@@ -142,259 +117,252 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Column (lg:col-span-7): Interactive Dual-Feed News Stream */}
             <div className="flex flex-col lg:col-span-7">
-              <DualNewsStream articles={articles} wireItems={wireItems} />
+              <DualNewsStream
+                articles={articles}
+                wireItems={wireItems}
+                inboundSources={activeFeeds.map((f) => ({
+                  name: f.label,
+                  type: f.isGoogleNews ? 'Google News Stream' : 'Trade RSS Feed',
+                }))}
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TYPOGRAPHY-LED POSITIONING STATEMENT (#b0deb6 Muted Sage) */}
-      <section className="border-b border-ink/15 bg-sage py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              The Intelligence Standard
-            </p>
-            <h2 className="mt-3 font-serif text-3xl font-bold leading-[1.14] tracking-editorial text-ink sm:text-4xl lg:text-5xl">
-              Replacing fragmented compliance spreadsheets with verified textile intelligence.
-            </h2>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 divide-y divide-ink/20 border-t border-ink/20 pt-8 sm:mt-12 md:grid-cols-3 md:divide-x md:divide-y-0 md:pt-10">
-            {POSITIONING_PILLARS.map((item, idx) => (
-              <div
-                key={item.code}
-                className={`py-6 first:pt-0 last:pb-0 md:py-0 ${
-                  idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                }`}
-              >
-                <span className="font-serif text-2xl font-bold text-forest">{item.code}</span>
-                <h3 className="mt-2 font-serif text-2xl font-bold text-ink">{item.title}</h3>
-                <p className="mt-2.5 text-sm leading-[1.7] text-ink/85">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. CORE SOLUTIONS — ASYMMETRICAL BENTO GRID (#FFFFFF) */}
+      {/* 3. CORE SOLUTIONS OVERVIEW — HERO-MATCHED BENTO SHOWCASE (#FFFFFF) */}
       <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                Core Solutions Architecture
-              </p>
-              <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
-                Built for every layer of export readiness
+              <span className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-sagemist px-3.5 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
+                Platform Architecture
+              </span>
+              <h2 className="mt-3 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
+                Built for every layer of textile export readiness
               </h2>
             </div>
             <Link
               href="/solutions"
-              className="text-xs font-semibold tracking-micro uppercase text-forest hover:underline"
+              className="group inline-flex min-h-[44px] items-center gap-3 rounded-full border border-rule bg-ivory py-1.5 pl-5 pr-1.5 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:border-forest hover:bg-forest hover:text-white"
             >
-              View All Solutions →
+              <span>View All Solutions</span>
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-paper group-hover:text-ink"
+                aria-hidden="true"
+              >
+                <ArrowUpRightIcon size={13} />
+              </span>
             </Link>
           </div>
 
-          {/* Responsive Bento Grid: 1-col mobile, balanced 2-col tablet, 12-col desktop */}
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-10 lg:grid-cols-12">
-            {/* Large Featured Tile */}
+            {/* Large Featured Showcase Tile */}
             <Link
               href="/compliance-saas"
-              className="group flex h-full flex-col justify-between border border-rule bg-ivory p-6 transition-colors hover:border-forest sm:p-8 md:col-span-2 lg:col-span-5 lg:row-span-2"
+              className="group flex h-full flex-col justify-between rounded-[28px] border border-rule bg-ivory p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 sm:p-8 md:col-span-2 lg:col-span-6 lg:row-span-2"
             >
               <div>
-                <span className="inline-block border border-forest/30 bg-sagemist px-3 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
-                  Core SaaS · Live
-                </span>
-                <h3 className="mt-4 font-serif text-2xl font-bold leading-tight text-ink group-hover:text-forest sm:text-3xl">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-block rounded-full border border-forest/30 bg-sagemist px-3.5 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
+                    Core SaaS · Live
+                  </span>
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-ink"
+                    aria-hidden="true"
+                  >
+                    <ArrowUpRightIcon size={15} />
+                  </span>
+                </div>
+
+                <div className="mt-5 overflow-hidden rounded-2xl border border-rule bg-paper aspect-[16/9]">
+                  <WireImage
+                    src="/images/dpp-eu-passport.svg"
+                    fallbackSrc="/images/panoramic-mill.jpg"
+                    alt="EU ESPR Digital Product Passport schema preview"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+
+                <h3 className="mt-6 font-serif text-2xl font-bold leading-tight text-ink transition-colors group-hover:text-forest sm:text-3xl">
                   Compliance SaaS &amp; Regulatory Readiness
                 </h3>
                 <p className="mt-3 text-sm leading-[1.7] text-charcoal">
                   Unify EU Digital Product Passport (ESPR) schemas, ZDHC MRSL v3.1 chemical logs, and automated readiness scoring in one compliance workspace.
                 </p>
-                <ul className="mt-5 space-y-2 border-t border-rule pt-5 text-xs font-medium text-charcoal">
-                  <li>• Automated SKU &amp; lot gap diagnostics</li>
-                  <li>• Machine-readable GS1 Digital Link export</li>
-                  <li>• Consolidated GOTS, OEKO-TEX &amp; RSL matrix</li>
-                </ul>
               </div>
-              <span className="mt-6 text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                Explore Compliance SaaS →
-              </span>
+
+              <div className="mt-6 flex flex-wrap gap-2 border-t border-rule pt-5">
+                <span className="rounded-full border border-rule bg-paper px-3 py-1 text-[11px] font-medium text-charcoal">
+                  SKU &amp; lot diagnostics
+                </span>
+                <span className="rounded-full border border-rule bg-paper px-3 py-1 text-[11px] font-medium text-charcoal">
+                  GS1 Digital Link export
+                </span>
+                <span className="rounded-full border border-rule bg-paper px-3 py-1 text-[11px] font-medium text-charcoal">
+                  GOTS &amp; OEKO-TEX matrix
+                </span>
+              </div>
             </Link>
 
-            {/* Tall Tile */}
+            {/* Wide Right-Top Visual Tile */}
             <Link
               href="/solutions#traceability"
-              className="group flex h-full flex-col justify-between border border-rule bg-sagemist p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-3 lg:row-span-2"
+              className="group grid grid-cols-1 items-center gap-5 rounded-[28px] border border-rule bg-sagemist p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 sm:grid-cols-12 sm:p-7 md:col-span-2 lg:col-span-6"
             >
-              <div>
-                <span className="text-[10px] font-semibold tracking-micro uppercase text-forest">
-                  Chain of Custody
-                </span>
-                <h3 className="mt-3 font-serif text-2xl font-bold leading-snug text-ink group-hover:text-forest">
-                  Supply-Chain Traceability
-                </h3>
-                <p className="mt-3 text-sm leading-[1.7] text-charcoal">
-                  Lot-level fibre-to-garment mapping linking incoming cotton bales, spinning yields, and wet-processing batches with automated mass-balance reconciliation.
-                </p>
-              </div>
-              <div className="mt-6 border-t border-ink/15 pt-4">
-                <p className="text-[11px] font-semibold tracking-micro uppercase text-muted">
+              <div className="flex h-full flex-col justify-between sm:col-span-7">
+                <div>
+                  <span className="inline-block rounded-full border border-forest/25 bg-paper/80 px-3 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
+                    Chain of Custody
+                  </span>
+                  <h3 className="mt-3.5 font-serif text-2xl font-bold leading-snug text-ink transition-colors group-hover:text-forest">
+                    Supply-Chain Traceability
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-[1.65] text-charcoal">
+                    Lot-level fibre-to-garment mapping linking cotton bales, spinning yields, and wet-processing batches with mass-balance reconciliation.
+                  </p>
+                </div>
+                <p className="mt-4 text-[11px] font-semibold tracking-micro uppercase text-forest">
                   Ginning → Spinning → Dyehouse → Export
                 </p>
-                <span className="mt-3 inline-block text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                  Traceability Architecture →
+              </div>
+
+              <div className="relative sm:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-ink/10 bg-paper aspect-[4/3]">
+                  <WireImage
+                    src="/images/panoramic-cotton.jpg"
+                    fallbackSrc="/images/collage-cotton.jpg"
+                    alt="Verified cotton provenance from bale to export"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <span
+                  className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink shadow-sm transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-forest group-hover:text-white"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRightIcon size={14} />
                 </span>
               </div>
             </Link>
 
-            {/* Standard Tile 1 */}
+            {/* Compact Card 1 */}
             <Link
               href="/climate-tech"
-              className="group flex h-full flex-col justify-between border border-rule bg-paper p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-4"
+              className="group flex h-full flex-col justify-between rounded-[28px] border border-rule bg-paper p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 lg:col-span-3"
             >
               <div>
-                <span className="text-[10px] font-semibold tracking-micro uppercase text-muted">
-                  Next-Phase R&amp;D
-                </span>
-                <h3 className="mt-3 font-serif text-2xl font-bold text-ink group-hover:text-forest">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold tracking-micro uppercase text-muted">
+                    Next-Phase R&amp;D
+                  </span>
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-ivory text-ink transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-forest group-hover:bg-forest group-hover:text-white"
+                    aria-hidden="true"
+                  >
+                    <ArrowUpRightIcon size={13} />
+                  </span>
+                </div>
+
+                <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-newsprint aspect-[16/10]">
+                  <WireImage
+                    src="/images/collage-warp.jpg"
+                    fallbackSrc="/images/circular-fiber-research.svg"
+                    alt="Material verification and primary mill LCA research"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <h3 className="mt-4 font-serif text-xl font-bold leading-snug text-ink transition-colors group-hover:text-forest">
                   Climate-Tech Innovation
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-charcoal">
-                  Next-phase handheld material verification paired with primary mill Life Cycle Assessment (LCA) integration.
+                <p className="mt-2 text-xs leading-relaxed text-charcoal sm:text-sm">
+                  Handheld NIR material verification paired with primary mill Life Cycle Assessment (LCA) integration.
                 </p>
               </div>
-              <span className="mt-5 text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                View R&amp;D Roadmap →
-              </span>
             </Link>
 
-            {/* Standard Tile 2 */}
+            {/* Compact Card 2 */}
             <Link
-              href="/sustainability-score"
-              className="group flex h-full flex-col justify-between border border-rule bg-paper p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-4"
+              href="/knowledge-hub"
+              className="group flex h-full flex-col justify-between rounded-[28px] border border-rule bg-paper p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 lg:col-span-3"
             >
               <div>
-                <span className="text-[10px] font-semibold tracking-micro uppercase text-forest">
-                  EU ESPR Self-Assessment
-                </span>
-                <h3 className="mt-3 font-serif text-2xl font-bold text-ink group-hover:text-forest">
-                  Sustainability Score Calculator
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+                    Research &amp; Briefings
+                  </span>
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-ivory text-ink transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-forest group-hover:bg-forest group-hover:text-white"
+                    aria-hidden="true"
+                  >
+                    <ArrowUpRightIcon size={13} />
+                  </span>
+                </div>
+
+                <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-newsprint aspect-[16/10]">
+                  <WireImage
+                    src="/images/panoramic-inspection.jpg"
+                    fallbackSrc="/images/collage-garment.jpg"
+                    alt="Textile research and global regulatory intelligence"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <h3 className="mt-4 font-serif text-xl font-bold leading-snug text-ink transition-colors group-hover:text-forest">
+                  Industry Knowledge Hub
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-charcoal">
-                  Compute a 0–100 lot readiness score across carbon intensity, ZLD water recovery, chemical conformance, fibre mix, and tier traceability.
+                <p className="mt-2 text-xs leading-relaxed text-charcoal sm:text-sm">
+                  Searchable reporting on EU ESPR mandates, cluster decarbonization benchmarks, and the live textile wire.
                 </p>
               </div>
-              <span className="mt-5 text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                Open Score Calculator →
-              </span>
             </Link>
 
-            {/* Wide Tile */}
+            {/* Bottom Wide Showcase Banner */}
             <Link
               href="/solutions#sourcing"
-              className="group flex h-full flex-col justify-between gap-4 border border-rule bg-ivory p-6 transition-colors hover:border-forest sm:p-7 lg:col-span-12 lg:flex-row lg:items-center"
+              className="group flex h-full flex-col justify-between gap-6 rounded-[28px] border border-rule bg-ivory p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 sm:p-8 md:col-span-2 lg:col-span-12 lg:flex-row lg:items-center"
             >
-              <div className="max-w-3xl">
-                <span className="text-[10px] font-semibold tracking-micro uppercase text-forest">
+              <div className="max-w-2xl">
+                <span className="inline-block rounded-full border border-forest/25 bg-sagemist px-3 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
                   Enterprise Governance
                 </span>
-                <h3 className="mt-2 font-serif text-2xl font-bold text-ink group-hover:text-forest">
+                <h3 className="mt-3 font-serif text-2xl font-bold text-ink transition-colors group-hover:text-forest">
                   Global Buyer &amp; Sourcing Alignment
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-charcoal">
-                  Standardized ESG disclosures across Tier-1 to Tier-3 facilities—enabling global apparel brands and buying offices to benchmark verified suppliers.
+                  Standardized ESG disclosures across Tier-1 to Tier-4 facilities—enabling global apparel brands and buying offices to benchmark verified suppliers.
                 </p>
               </div>
-              <span className="shrink-0 text-xs font-semibold tracking-micro uppercase text-forest group-hover:underline">
-                Explore Sourcing Alignment →
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      {/* 4. HOW EASITEX WORKS + PRODUCT INTERFACE SHOWCASE (#FAF9F5) */}
-      <section className="border-b border-rule bg-ivory py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              Operational Workflow
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
-              How EasiTex turns mill records into export proof
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 divide-y divide-rule border-y border-rule py-8 sm:mt-10 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-10">
-            {WORKFLOW_STAGES.map((stage, idx) => (
-              <div
-                key={stage.step}
-                className={`py-6 first:pt-0 last:pb-0 md:py-0 ${
-                  idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                }`}
-              >
-                <span className="font-serif text-2xl font-bold text-forest">{stage.step}.</span>
-                <h3 className="mt-2 font-serif text-xl font-bold text-ink">{stage.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-charcoal">{stage.body}</p>
+              <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+                <div className="hidden flex-wrap gap-2 sm:flex">
+                  {['Tier 1 · Garment', 'Tier 2 · Wet Process', 'Tier 3 · Spinning', 'Tier 4 · Fibre'].map((tier) => (
+                    <span
+                      key={tier}
+                      className="rounded-full border border-rule bg-paper px-3 py-1.5 text-[11px] font-medium text-charcoal"
+                    >
+                      {tier}
+                    </span>
+                  ))}
+                </div>
+                <span className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full bg-forest py-1.5 pl-5 pr-1.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors group-hover:bg-ink">
+                  <span>Sourcing Alignment</span>
+                  <span
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
+                    <ArrowUpRightIcon size={13} />
+                  </span>
+                </span>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-10 flex flex-col items-start justify-between gap-6 border border-rule bg-paper p-6 sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-                Interactive Manufacturer Diagnostic
-              </p>
-              <h3 className="mt-1 font-serif text-2xl font-bold text-ink">
-                Score a fabric batch against 2027 EU ESPR criteria
-              </h3>
-              <p className="mt-1.5 max-w-xl text-sm text-charcoal">
-                Input real fibre composition, energy share, water consumption, ZDHC/REACH status, and supply-chain tier depth for instant gap analysis.
-              </p>
-            </div>
-            <Link
-              href="/sustainability-score"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-forest px-6 py-2.5 text-xs font-semibold tracking-micro uppercase text-white transition-colors hover:bg-ink"
-            >
-              Launch Score Calculator →
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 5. GLOBAL INDUSTRY APPLICATIONS (#FFFFFF) */}
-      <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 max-w-2xl sm:mb-10">
-            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              Global Value Chain Coverage
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl">
-              Designed for every participant in sustainable textiles
-            </h2>
-          </div>
-
-          <IndustryApplications />
-        </div>
-      </section>
-
-      {/* 04 · THE PRODUCT & 05 · PROGRESS (#FAF9F5) */}
-      <ProductRoadmapSections bg="ivory" />
-
-      {/* 6. EXTENDED KNOWLEDGE HUB & INTERNATIONAL CREDIBILITY (#b0deb6 & #FAF9F5) */}
-      <section className="border-b border-ink/15 bg-sage py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <MagazineKnowledgeHub articles={articles} />
-        </div>
-      </section>
-
-      <section className="border-b border-rule bg-ivory py-12 sm:py-16 lg:py-20">
+      {/* 4. STANDARDS & TRUST ALIGNMENT (#FAF9F5) */}
+      <section className="bg-ivory py-12 sm:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div>
@@ -405,41 +373,15 @@ export default async function HomePage() {
                 Built around global textile compliance frameworks
               </h2>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {FRAMEWORKS.map((fw) => (
                 <span
                   key={fw}
-                  className="border border-rule bg-paper px-3.5 py-2 text-xs font-semibold tracking-micro uppercase text-ink"
+                  className="rounded-full border border-rule bg-paper px-4 py-2 text-xs font-semibold tracking-micro uppercase text-ink"
                 >
                   {fw}
                 </span>
               ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FULL-WIDTH CLOSING CTA (#FFFFFF) */}
-      <section className="bg-paper py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
-              Ready for 2027 EU &amp; Global Mandates
-            </p>
-            <h2 className="mt-3 font-serif text-3xl font-bold tracking-editorial text-ink sm:text-4xl lg:text-5xl">
-              Turn textile sustainability compliance into an export advantage.
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-charcoal">
-              Watch how EasiTex pairs handheld optical fibre verification with lot-level EU compliance scoring.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <WatchDemoButton label="Watch Product Demo" variant="primary" className="w-full sm:w-auto" />
-              <Link
-                href="/sustainability-score"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-ink bg-paper px-7 py-3 text-xs font-semibold tracking-micro uppercase text-ink transition-colors hover:bg-sagemist sm:w-auto"
-              >
-                Sustainability Score Calculator
-              </Link>
             </div>
           </div>
         </div>

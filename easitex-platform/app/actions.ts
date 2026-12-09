@@ -61,12 +61,16 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
 }
 
 export async function revalidateEditorialPaths(slug?: string) {
-  const { revalidatePath } = await import('next/cache');
+  const { revalidatePath, revalidateTag } = await import('next/cache');
+  revalidateTag('editorial');
+  revalidateTag('wire-news');
   revalidatePath('/');
   revalidatePath('/knowledge-hub');
+  revalidatePath('/rss-feeds');
   revalidatePath('/rss.xml');
   revalidatePath('/rss-wire.xml');
   revalidatePath('/api/rss/outbound');
+  revalidatePath('/api/search-index');
   if (slug) {
     revalidatePath(`/knowledge-hub/${slug}`);
     revalidatePath(`/article/${slug}`);
