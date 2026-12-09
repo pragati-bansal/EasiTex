@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import DualNewsStream from '@/components/DualNewsStream';
-import HomeHeroShowcase from '@/components/HomeHeroShowcase';
+import HomeHeroShowcase, { type HeroNewsSlide } from '@/components/HomeHeroShowcase';
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
+import { formatDate, formatTimeAgo } from '@/lib/format';
 import { getActiveFeedSources } from '@/lib/rss-aggregator';
+import { safeHttpUrl, safeMediaUrl } from '@/lib/safe-url';
+import { decodeHtmlEntities } from '@/lib/sanitize';
+import type { Article, ExternalNewsItem } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -57,17 +61,75 @@ function ArrowUpRightIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+const HERO_IMAGE_FALLBACKS = [
+  { primary: '/images/panoramic-looms.jpg', secondary: '/images/collage-handloom.jpg' },
+  { primary: '/images/panoramic-mill.jpg', secondary: '/images/collage-beaming.jpg' },
+  { primary: '/images/panoramic-inspection.jpg', secondary: '/images/collage-garment.jpg' },
+] as const;
+
+function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[]): HeroNewsSlide[] {
+  const mixed: ({ kind: 'article'; item: Article } | { kind: 'wire'; item: ExternalNewsItem })[] = [];
+  const maxCount = Math.max(articles.length, wireItems.length);
+  for (let i = 0; i < maxCount; i++) {
+    if (articles[i]) mixed.push({ kind: 'article', item: articles[i] });
+    if (wireItems[i]) mixed.push({ kind: 'wire', item: wireItems[i] });
+  }
+
+  const slides: HeroNewsSlide[] = [];
+  for (const entry of mixed) {
+    if (slides.length >= 3) break;
+    const fallback = HERO_IMAGE_FALLBACKS[slides.length % HERO_IMAGE_FALLBACKS.length];
+
+    if (entry.kind === 'article') {
+      const a = entry.item;
+      const safeImg = safeMediaUrl(a.cover_image_url);
+      slides.push({
+        id: `hero-orig-${a.id}`,
+        title: decodeHtmlEntities(a.title),
+        summary: a.summary ? decodeHtmlEntities(a.summary) : undefined,
+        source: a.source_attribution?.trim() || 'EasiTex Original',
+        category: a.category,
+        dateLabel: formatDate(a.published_at),
+        href: `/knowledge-hub/${encodeURIComponent(a.slug)}`,
+        isExternal: false,
+        imageSrc: safeImg ?? fallback.primary,
+        fallbackSrc: fallback.secondary,
+      });
+      continue;
+    }
+
+    const w = entry.item;
+    const href = safeHttpUrl(w.source_url);
+    if (!href) continue;
+    const safeImg = safeMediaUrl(w.image_url);
+    slides.push({
+      id: `hero-wire-${w.id}`,
+      title: decodeHtmlEntities(w.title),
+      source: decodeHtmlEntities(w.source_name),
+      category: w.category,
+      dateLabel: formatTimeAgo(w.published_at),
+      href,
+      isExternal: true,
+      imageSrc: safeImg ?? fallback.primary,
+      fallbackSrc: fallback.secondary,
+    });
+  }
+
+  return slides;
+}
+
 export default async function HomePage() {
   const [articles, wireItems, activeFeeds] = await Promise.all([
     getPublishedArticles(),
     getTextileWireNews(6),
     getActiveFeedSources(),
   ]);
+  const heroNewsSlides = buildHeroNewsSlides(articles, wireItems);
 
   return (
     <>
       {/* 1. ASYMMETRIC HERO SHOWCASE (#FAF9F5) */}
-      <HomeHeroShowcase />
+      <HomeHeroShowcase slides={heroNewsSlides} />
 
       {/* 2. EDITORIAL SPREAD & LIVE TEXTILE INTELLIGENCE (#FAF9F5) */}
       <section className="border-b border-rule bg-ivory py-12 sm:py-16">
