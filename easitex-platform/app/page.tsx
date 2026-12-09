@@ -4,7 +4,6 @@ import HomeHeroShowcase, { type HeroNewsSlide } from '@/components/HomeHeroShowc
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
 import { formatDate, formatTimeAgo } from '@/lib/format';
-import { getActiveFeedSources } from '@/lib/rss-aggregator';
 import { safeHttpUrl, safeMediaUrl } from '@/lib/safe-url';
 import { decodeHtmlEntities } from '@/lib/sanitize';
 import type { Article, ExternalNewsItem } from '@/lib/types';
@@ -17,7 +16,7 @@ const EDITORIAL_FRAMES = [
     src: '/images/collage-beaming.jpg',
     fallback: '/images/panoramic-mill.jpg',
     alt: 'Industrial textile warp beaming lines running high-density dyed yarn',
-    frameClass: 'col-span-2 aspect-[16/9]',
+    frameClass: 'col-span-2 aspect-[16/10]',
   },
   {
     src: '/images/collage-handloom.jpg',
@@ -119,10 +118,9 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
 }
 
 export default async function HomePage() {
-  const [articles, wireItems, activeFeeds] = await Promise.all([
+  const [articles, wireItems] = await Promise.all([
     getPublishedArticles(),
     getTextileWireNews(6),
-    getActiveFeedSources(),
   ]);
   const heroNewsSlides = buildHeroNewsSlides(articles, wireItems);
 
@@ -180,14 +178,7 @@ export default async function HomePage() {
             </div>
 
             <div className="flex flex-col lg:col-span-7">
-              <DualNewsStream
-                articles={articles}
-                wireItems={wireItems}
-                inboundSources={activeFeeds.map((f) => ({
-                  name: f.label,
-                  type: f.isGoogleNews ? 'Google News Stream' : 'Trade RSS Feed',
-                }))}
-              />
+              <DualNewsStream articles={articles} wireItems={wireItems} />
             </div>
           </div>
         </div>

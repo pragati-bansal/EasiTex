@@ -18,8 +18,6 @@ const NAV_LINKS = [
   { href: '/solutions', label: 'Solutions' },
   { href: '/sustainability-score', label: 'Sustainability Scorer' },
   { href: '/knowledge-hub', label: 'Knowledge Hub' },
-  { href: '/compliance-saas', label: 'Compliance SaaS' },
-  { href: '/climate-tech', label: 'Climate-Tech' },
   { href: '/about', label: 'About' },
 ];
 
@@ -75,7 +73,7 @@ export default function MainNavClient() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-rule bg-ivory/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-10">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-10">
         {/* Left: EasiTex Serif Wordmark & Brand Mark */}
         <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center bg-forest text-white">
@@ -89,8 +87,8 @@ export default function MainNavClient() {
           </span>
         </Link>
 
-        {/* Center Desktop Links (1024px+) */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex xl:gap-1.5">
+        {/* Center Desktop Links (5 Clean Items) */}
+        <nav aria-label="Main navigation" className="hidden items-center gap-2 lg:flex xl:gap-4">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === '/'
@@ -100,7 +98,7 @@ export default function MainNavClient() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap border-b px-1.5 py-2 text-[12px] font-medium transition-colors xl:px-2 xl:text-[13px] ${
+                className={`whitespace-nowrap border-b px-2 py-2 text-[13px] font-medium transition-colors ${
                   active
                     ? 'border-forest font-semibold text-forest'
                     : 'border-transparent text-charcoal hover:text-ink'
@@ -112,8 +110,8 @@ export default function MainNavClient() {
           })}
         </nav>
 
-        {/* Right Controls (Unboxed Editorial Style) */}
-        <div className="flex shrink-0 items-center gap-2.5 xl:gap-3">
+        {/* Right Controls: Search + Watch Product Demo */}
+        <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
             onClick={() => {
@@ -136,7 +134,7 @@ export default function MainNavClient() {
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <span className="hidden 2xl:inline">Search</span>
+            <span className="hidden xl:inline">Search</span>
           </button>
 
           <WatchDemoButton label="Watch Product Demo" variant="nav" className="hidden lg:inline-flex" />
