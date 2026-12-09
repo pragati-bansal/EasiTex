@@ -62,29 +62,29 @@ export default function ProductRoadmapSections({ bg = 'ivory' }: { bg?: 'ivory' 
           <div className="lg:col-span-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <figure>
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-sm bg-newsprint">
+                <div className="aspect-square w-full overflow-hidden rounded-sm border border-rule bg-newsprint">
                   <WireImage
-                    src="/images/panoramic-inspection.jpg"
-                    fallbackSrc="/images/panoramic-looms.jpg"
-                    alt="Textile quality inspection and fibre composition verification"
+                    src="/images/easitex-scanner-app.png"
+                    fallbackSrc="/images/easitex-scanner-app.png"
+                    alt="EasiTex handheld optical scanner and mobile EU compliance app analyzing a cotton textile swatch"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <figcaption className="mt-2 text-[11px] font-semibold tracking-micro uppercase text-muted">
-                  Physical Fibre &amp; Label Verification
+                <figcaption className="mt-2.5 text-[11px] font-semibold tracking-micro uppercase text-muted">
+                  HANDHELD SCANNER &amp; EU COMPLIANCE APP
                 </figcaption>
               </figure>
               <figure className="sm:mt-6">
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-sm bg-newsprint">
+                <div className="aspect-square w-full overflow-hidden rounded-sm border border-rule bg-newsprint">
                   <WireImage
-                    src="/images/panoramic-mill.jpg"
-                    fallbackSrc="/images/panoramic-cotton.jpg"
-                    alt="Sustainable solar textile mill connected to EasiTex EU 2027 compliance workflows"
+                    src="/images/easitex-scanner-kit.png"
+                    fallbackSrc="/images/easitex-scanner-kit.png"
+                    alt="EasiTex optical fibre scanner kit verifying organic cotton swatches and woven garment care labels"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <figcaption className="mt-2 text-[11px] font-semibold tracking-micro uppercase text-muted">
-                  EU 2027 DPP Cloud Sync
+                <figcaption className="mt-2.5 text-[11px] font-semibold tracking-micro uppercase text-muted">
+                  OPTICAL FIBRE &amp; LABEL VERIFICATION
                 </figcaption>
               </figure>
             </div>
