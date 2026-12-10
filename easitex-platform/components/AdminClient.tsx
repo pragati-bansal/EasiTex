@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { revalidateEditorialPaths } from '@/app/actions';
 import AdminAudiencePanel from '@/components/AdminAudiencePanel';
 import AdminRssPanel from '@/components/AdminRssPanel';
 import { formatDate } from '@/lib/format';
-import { getBrowserClient } from '@/lib/supabase';
 import {
   CATEGORIES,
   type Article,
@@ -66,11 +64,13 @@ const fieldCls =
 
 export default function AdminClient() {
   const router = useRouter();
-  const sb = getBrowserClient();
   const [ready, setReady] = useState(false);
+  const [configured, setConfigured] = useState(true);
   const [authed, setAuthed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('rss');
+  const [resetMode, setResetMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [wireItems, setWireItems] = useState<ExternalNewsItem[]>([]);
@@ -88,79 +88,58 @@ export default function AdminClient() {
   const [syncingWire, setSyncingWire] = useState(false);
 
   const load = useCallback(async () => {
-    if (!sb) return;
-    const [articlesRes, wireRes, feedsRes, subsRes, assessRes] = await Promise.all([
-      sb
-        .from('easitex_posts')
-        .select('*')
-        .order('is_featured', { ascending: false })
-        .order('published_at', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false }),
-      sb
-        .from('external_news')
-        .select('*')
-        .order('published_at', { ascending: false })
-        .limit(40),
-      sb.from('rss_feeds').select('*').order('created_at', { ascending: true }),
-      sb
-        .from('subscribers')
-        .select('id, email, source, created_at')
-        .order('created_at', { ascending: false })
-        .limit(100),
-      sb
-        .from('sustainability_assessments')
-        .select('id, verification_id, sku_name, mill_name, total_score, grade, verdict, created_at')
-        .order('created_at', { ascending: false })
-        .limit(50),
-    ]);
+    try {
+      const res = await fetch('/api/admin/dashboard', { cache: 'no-store' });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        articles?: Article[];
+        wireItems?: ExternalNewsItem[];
+        feeds?: RssFeedRecord[];
+        feedsTableMissing?: boolean;
+        subscribers?: SubscriberRecord[];
+        assessments?: AssessmentRecord[];
+      };
 
-    if (articlesRes.error) {
-      setNotice({ ok: false, text: 'Could not load articles: ' + articlesRes.error.message });
-    } else {
-      setArticles(articlesRes.data as Article[]);
-    }
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Could not load dashboard data.' });
+        return;
+      }
 
-    if (!wireRes.error && wireRes.data) {
-      setWireItems(wireRes.data as ExternalNewsItem[]);
+      setArticles(json.articles ?? []);
+      setWireItems(json.wireItems ?? []);
+      setFeedsTableMissing(Boolean(json.feedsTableMissing));
+      setFeeds(json.feeds ?? []);
+      setSubscribers(json.subscribers ?? []);
+      setAssessments(json.assessments ?? []);
+    } catch {
+      setNotice({ ok: false, text: 'Could not load dashboard data.' });
     }
-
-    if (feedsRes.error) {
-      setFeedsTableMissing(true);
-      setFeeds([]);
-    } else {
-      setFeedsTableMissing(false);
-      setFeeds((feedsRes.data ?? []) as RssFeedRecord[]);
-    }
-
-    if (!subsRes.error && subsRes.data) {
-      setSubscribers(subsRes.data as SubscriberRecord[]);
-    }
-
-    if (!assessRes.error && assessRes.data) {
-      setAssessments(assessRes.data as AssessmentRecord[]);
-    }
-  }, [sb]);
+  }, []);
 
   const check = useCallback(async () => {
-    if (!sb) {
+    try {
+      const res = await fetch('/api/auth/session', { cache: 'no-store' });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        configured?: boolean;
+        authed?: boolean;
+        isAdmin?: boolean;
+      };
+      const isConfigured = json.configured !== false;
+      setConfigured(isConfigured);
+      setAuthed(Boolean(json.authed));
+      setIsAdmin(Boolean(json.isAdmin));
+      if (isConfigured && json.authed && json.isAdmin) {
+        await load();
+      }
+    } catch {
+      setAuthed(false);
+      setIsAdmin(false);
+    } finally {
       setReady(true);
-      return;
     }
-    const {
-      data: { session },
-    } = await sb.auth.getSession();
-    setAuthed(!!session);
-    if (session) {
-      const { data } = await sb
-        .from('admins')
-        .select('user_id')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-      setIsAdmin(!!data);
-      if (data) await load();
-    }
-    setReady(true);
-  }, [sb, load]);
+  }, [load]);
 
   useEffect(() => {
     check();
@@ -168,25 +147,65 @@ export default function AdminClient() {
 
   async function signIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!sb || signingIn) return;
+    if (signingIn) return;
     setSigningIn(true);
     setNotice(null);
     const fd = new FormData(e.currentTarget);
-    const { error } = await sb.auth.signInWithPassword({
-      email: String(fd.get('email')).trim(),
-      password: String(fd.get('password')),
-    });
-    setSigningIn(false);
-    if (error) {
-      setNotice({ ok: false, text: `Sign-in failed: ${error.message}` });
-    } else {
-      setNotice(null);
-      await check();
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: String(fd.get('email') ?? '').trim(),
+          password: String(fd.get('password') ?? ''),
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      setSigningIn(false);
+
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Sign-in failed.' });
+      } else {
+        setNotice(null);
+        await check();
+      }
+    } catch {
+      setSigningIn(false);
+      setNotice({ ok: false, text: 'Sign-in request failed. Please try again.' });
+    }
+  }
+
+  async function requestPasswordReset(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (signingIn) return;
+    setSigningIn(true);
+    setNotice(null);
+
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const json = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      setSigningIn(false);
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Could not send reset email.' });
+      } else {
+        setNotice({
+          ok: true,
+          text: json.message ?? 'If an admin account exists, a password reset link has been sent.',
+        });
+      }
+    } catch {
+      setSigningIn(false);
+      setNotice({ ok: false, text: 'Password reset request failed.' });
     }
   }
 
   async function signOut() {
-    await sb?.auth.signOut();
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
     setAuthed(false);
     setIsAdmin(false);
     setArticles([]);
@@ -198,21 +217,11 @@ export default function AdminClient() {
   }
 
   async function syncTextileFeeds() {
-    if (!sb || syncingWire) return;
+    if (syncingWire) return;
     setSyncingWire(true);
     setNotice(null);
     try {
-      const {
-        data: { session },
-      } = await sb.auth.getSession();
-      if (!session?.access_token) {
-        setNotice({ ok: false, text: 'Admin session expired. Sign in again.' });
-        return;
-      }
-      const res = await fetch('/api/cron/sync-rss', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+      const res = await fetch('/api/cron/sync-rss', { method: 'POST' });
       const json = (await res.json()) as {
         ok: boolean;
         feedsSucceeded?: number;
@@ -228,15 +237,11 @@ export default function AdminClient() {
           ok: true,
           text: `Synced ${json.feedsSucceeded ?? 0}/${json.feedsAttempted ?? 0} active RSS feeds · ${json.filteredCount ?? 0} matching items · ${json.persisted ?? 0} new dispatches saved.`,
         });
-        await revalidateEditorialPaths();
         await load();
         router.refresh();
       }
-    } catch (err) {
-      setNotice({
-        ok: false,
-        text: err instanceof Error ? err.message : 'Feed sync request failed.',
-      });
+    } catch {
+      setNotice({ ok: false, text: 'Feed sync request failed.' });
     } finally {
       setSyncingWire(false);
     }
@@ -244,7 +249,7 @@ export default function AdminClient() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!sb || saving) return;
+    if (saving) return;
 
     const errs = validateArticle(draft);
     setErrors(errs);
@@ -252,6 +257,7 @@ export default function AdminClient() {
 
     setSaving(true);
     const payload = {
+      id: draft.id,
       title: draft.title.trim(),
       slug: draft.slug.trim(),
       category: draft.category,
@@ -269,80 +275,103 @@ export default function AdminClient() {
       published: draft.published,
     };
 
-    const { error } = draft.id
-      ? await sb.from('easitex_posts').update(payload).eq('id', draft.id)
-      : await sb.from('easitex_posts').insert(payload);
-
-    setSaving(false);
-
-    if (error) {
-      setNotice({
-        ok: false,
-        text:
-          error.code === '23505'
-            ? 'That slug is already in use. Choose another slug.'
-            : 'Could not save dispatch: ' + error.message,
+    try {
+      const res = await fetch('/api/admin/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      return;
-    }
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        errors?: Record<string, string>;
+      };
 
-    setNotice({
-      ok: true,
-      text: draft.published
-        ? 'Dispatch published. Front page and /rss.xml are now updated.'
-        : 'Saved as draft.',
-    });
-    const savedSlug = payload.slug;
-    setDraft(EMPTY);
-    setSlugTouched(false);
-    await revalidateEditorialPaths(savedSlug);
-    await load();
-    router.refresh();
+      setSaving(false);
+      if (!res.ok || !json.ok) {
+        if (json.errors) setErrors(json.errors);
+        setNotice({ ok: false, text: json.error ?? 'Could not save dispatch.' });
+        return;
+      }
+
+      setNotice({
+        ok: true,
+        text: draft.published
+          ? 'Dispatch published. Front page and /rss.xml are now updated.'
+          : 'Saved as draft.',
+      });
+      setDraft(EMPTY);
+      setSlugTouched(false);
+      await load();
+      router.refresh();
+    } catch {
+      setSaving(false);
+      setNotice({ ok: false, text: 'Could not save dispatch.' });
+    }
   }
 
   async function togglePublish(a: Article) {
-    const { error } = await sb!.from('easitex_posts').update({ published: !a.published }).eq('id', a.id);
-    if (error) {
-      setNotice({ ok: false, text: error.message });
-    } else {
-      setNotice({
-        ok: true,
-        text: a.published ? 'Unpublished from front page & RSS.' : 'Published to front page & RSS.',
+    try {
+      const res = await fetch('/api/admin/posts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: a.id, published: !a.published }),
       });
-      await revalidateEditorialPaths(a.slug);
-      await load();
-      router.refresh();
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Could not update dispatch.' });
+      } else {
+        setNotice({
+          ok: true,
+          text: a.published ? 'Unpublished from front page & RSS.' : 'Published to front page & RSS.',
+        });
+        await load();
+        router.refresh();
+      }
+    } catch {
+      setNotice({ ok: false, text: 'Could not update dispatch.' });
     }
   }
 
   async function toggleFeatured(a: Article) {
-    const { error } = await sb!
-      .from('easitex_posts')
-      .update({ is_featured: !a.is_featured })
-      .eq('id', a.id);
-    if (error) {
-      setNotice({ ok: false, text: error.message });
-    } else {
-      setNotice({
-        ok: true,
-        text: a.is_featured ? 'Removed lead-story highlight.' : 'Promoted to Lead Story.',
+    try {
+      const res = await fetch('/api/admin/posts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: a.id, is_featured: !a.is_featured }),
       });
-      await revalidateEditorialPaths(a.slug);
-      await load();
-      router.refresh();
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Could not update dispatch.' });
+      } else {
+        setNotice({
+          ok: true,
+          text: a.is_featured ? 'Removed lead-story highlight.' : 'Promoted to Lead Story.',
+        });
+        await load();
+        router.refresh();
+      }
+    } catch {
+      setNotice({ ok: false, text: 'Could not update dispatch.' });
     }
   }
 
   async function remove(a: Article) {
     if (!window.confirm(`Delete “${a.title}”? This cannot be undone.`)) return;
-    const { error } = await sb!.from('easitex_posts').delete().eq('id', a.id);
-    if (error) {
-      setNotice({ ok: false, text: error.message });
-    } else {
-      setNotice({ ok: true, text: 'Dispatch deleted.' });
-      await revalidateEditorialPaths(a.slug);
-      await load();
-      router.refresh();
+    try {
+      const res = await fetch(`/api/admin/posts?id=${encodeURIComponent(a.id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setNotice({ ok: false, text: json.error ?? 'Could not delete dispatch.' });
+      } else {
+        setNotice({ ok: true, text: 'Dispatch deleted.' });
+        await load();
+        router.refresh();
+      }
+    } catch {
+      setNotice({ ok: false, text: 'Could not delete dispatch.' });
     }
   }
 
@@ -380,7 +409,7 @@ export default function AdminClient() {
     );
   }
 
-  if (!sb) {
+  if (!configured) {
     return (
       <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
         <div className="max-w-2xl border border-rule bg-paper p-6 sm:p-8">
@@ -406,39 +435,93 @@ export default function AdminClient() {
           <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
             Restricted Access · /admin
           </p>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-ink sm:text-4xl">Admin Sign In</h1>
-          <form onSubmit={signIn} className="mt-6 grid gap-4 border border-rule bg-paper p-6">
-            <div>
-              <label htmlFor="a-email" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
-                Email
-              </label>
-              <input id="a-email" name="email" type="email" required autoComplete="username" className={fieldCls} />
-            </div>
-            <div>
-              <label htmlFor="a-pw" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
-                Password
-              </label>
-              <input
-                id="a-pw"
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                className={fieldCls}
-              />
-            </div>
-            <button
-              disabled={signingIn}
-              className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold tracking-micro uppercase text-paper transition-colors hover:bg-forest disabled:opacity-60"
-            >
-              {signingIn ? 'Signing In…' : 'Sign In to Dashboard'}
-            </button>
-            {notice && (
-              <p role="alert" className="text-xs text-red-700">
-                {notice.text}
-              </p>
-            )}
-          </form>
+          <h1 className="mt-2 font-serif text-3xl font-bold text-ink sm:text-4xl">
+            {resetMode ? 'Reset Admin Password' : 'Admin Sign In'}
+          </h1>
+
+          {resetMode ? (
+            <form onSubmit={requestPasswordReset} className="mt-6 grid gap-4 border border-rule bg-paper p-6">
+              <div>
+                <label htmlFor="r-email" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                  Admin Email
+                </label>
+                <input
+                  id="r-email"
+                  name="email"
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  autoComplete="email"
+                  className={fieldCls}
+                />
+              </div>
+              <button
+                disabled={signingIn}
+                className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold tracking-micro uppercase text-paper transition-colors hover:bg-forest disabled:opacity-60"
+              >
+                {signingIn ? 'Sending…' : 'Send Reset Link'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResetMode(false);
+                  setNotice(null);
+                }}
+                className="text-left text-xs font-semibold tracking-micro uppercase text-muted hover:text-ink"
+              >
+                ← Back to Sign In
+              </button>
+              {notice && (
+                <p role="alert" className={`text-xs ${notice.ok ? 'text-forest' : 'text-red-700'}`}>
+                  {notice.text}
+                </p>
+              )}
+            </form>
+          ) : (
+            <form onSubmit={signIn} className="mt-6 grid gap-4 border border-rule bg-paper p-6">
+              <div>
+                <label htmlFor="a-email" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                  Email
+                </label>
+                <input id="a-email" name="email" type="email" required autoComplete="username" className={fieldCls} />
+              </div>
+              <div>
+                <label htmlFor="a-pw" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                  Password
+                </label>
+                <input
+                  id="a-pw"
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className={fieldCls}
+                />
+              </div>
+              <button
+                disabled={signingIn}
+                className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold tracking-micro uppercase text-paper transition-colors hover:bg-forest disabled:opacity-60"
+              >
+                {signingIn ? 'Signing In…' : 'Sign In to Dashboard'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResetMode(true);
+                  setNotice(null);
+                }}
+                className="text-left text-xs font-semibold tracking-micro uppercase text-muted hover:text-ink"
+              >
+                Forgot password?
+              </button>
+              {notice && (
+                <p role="alert" className="text-xs text-red-700">
+                  {notice.text}
+                </p>
+              )}
+            </form>
+          )}
         </div>
       </div>
     );
@@ -590,7 +673,6 @@ export default function AdminClient() {
       <div className="mt-8">
         {activeTab === 'rss' && (
           <AdminRssPanel
-            sb={sb}
             feeds={feeds}
             feedsTableMissing={feedsTableMissing}
             wireItems={wireItems}
@@ -880,7 +962,6 @@ export default function AdminClient() {
 
         {activeTab === 'audience' && (
           <AdminAudiencePanel
-            sb={sb}
             subscribers={subscribers}
             assessments={assessments}
             onNotice={setNotice}

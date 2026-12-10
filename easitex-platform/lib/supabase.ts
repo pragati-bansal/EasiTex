@@ -34,6 +34,28 @@ export function getServerClient(): SupabaseClient | null {
   }
 }
 
+/**
+ * Server-only privileged client using SUPABASE_SERVICE_ROLE_KEY when configured.
+ * Never call or import from client components.
+ */
+export function getAdminServiceClient(): SupabaseClient | null {
+  if (typeof window !== 'undefined') return null;
+  try {
+    const env = readEnv();
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!env || !serviceKey) return null;
+    return createClient(env.url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      },
+    });
+  } catch (err) {
+    console.error('Supabase service client init failed:', err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 /** Anon-key client safe for `unstable_cache` scopes (no `cache: 'no-store'` override). */
 export function getCacheableServerClient(): SupabaseClient | null {
   try {
@@ -48,7 +70,7 @@ export function getCacheableServerClient(): SupabaseClient | null {
   }
 }
 
-/** Singleton browser client for Supabase Auth & Admin CMS operations. */
+/** Singleton browser client (prefer server API routes for auth & admin mutations). */
 export function getBrowserClient(): SupabaseClient | null {
   try {
     const env = readEnv();

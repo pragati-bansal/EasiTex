@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import KnowledgeHubWorkspace from '@/components/KnowledgeHubWorkspace';
 import { getExternalNews, getPublishedArticles } from '@/lib/articles';
+import { searchQuerySchema } from '@/lib/schemas';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -20,7 +21,9 @@ export default async function KnowledgeHubPage({
     getPublishedArticles(),
     getExternalNews(12),
   ]);
-  const initialQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
+  const rawQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
+  const parsedQuery = searchQuerySchema.safeParse(rawQuery);
+  const initialQuery = parsedQuery.success ? parsedQuery.data : rawQuery.slice(0, 120);
   const initialFeed = searchParams?.feed === 'owner' ? 'owner' : 'wire';
 
   return (

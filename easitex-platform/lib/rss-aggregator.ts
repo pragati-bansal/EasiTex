@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
 import { unstable_cache } from 'next/cache';
+import { assertSafePublicDestination } from './admin-auth';
 import { TEXTILE_FEEDS, type FeedSource } from './default-feeds';
 import { safeHttpUrl } from './safe-url';
 import { sanitizeText } from './sanitize';
@@ -239,27 +240,66 @@ function extractMediaImage(item: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-export async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews[]> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+const MAX_FEED_BYTES = 2 * 1024 * 1024; // 2 MB cap per RSS feed fetch
+const MAX_REDIRECT_HOPS = 3;
 
-  try {
-    const res = await fetch(feed.url, {
-      signal: controller.signal,
+async function fetchSafeXml(feedUrl: string, signal: AbortSignal): Promise<string> {
+  let currentUrl = feedUrl;
+
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+    const isSafe = await assertSafePublicDestination(currentUrl);
+    if (!isSafe) {
+      throw new Error('Blocked unsafe feed destination');
+    }
+
+    const res = await fetch(currentUrl, {
+      signal,
       cache: 'no-store',
+      redirect: 'manual',
       headers: {
         'User-Agent': 'EasiTex-Intelligence-Bot/1.0 (+https://www.easitex.online)',
         Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
       },
     });
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location');
+      if (!location) throw new Error('Redirect without location');
+      currentUrl = new URL(location, currentUrl).toString();
+      continue;
+    }
+
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
-    const xml = await res.text();
+
+    const contentLength = Number(res.headers.get('content-length') ?? '0');
+    if (Number.isFinite(contentLength) && contentLength > MAX_FEED_BYTES) {
+      throw new Error('Feed response exceeded size limit');
+    }
+
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > MAX_FEED_BYTES) {
+      throw new Error('Feed response exceeded size limit');
+    }
+
+    return new TextDecoder('utf-8').decode(buf);
+  }
+
+  throw new Error('Too many redirects');
+}
+
+export async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+
+  try {
+    const xml = await fetchSafeXml(feed.url, controller.signal);
     const parser = new XMLParser({
       ignoreAttributes: false,
       attributeNamePrefix: '@_',
       trimValues: true,
+      processEntities: false,
     });
     const parsed = parser.parse(xml) as Record<string, unknown>;
 

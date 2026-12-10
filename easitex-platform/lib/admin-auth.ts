@@ -1,5 +1,10 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { lookup } from 'node:dns/promises';
+import net from 'node:net';
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
+
+export const ADMIN_ACCESS_COOKIE = 'easitex_admin_access';
+export const ADMIN_REFRESH_COOKIE = 'easitex_admin_refresh';
 
 export function readSupabaseEnv() {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -23,59 +28,130 @@ export function readSupabaseEnv() {
   };
 }
 
+export function setAdminAuthCookies(res: NextResponse, session: Session) {
+  const isProd = process.env.NODE_ENV === 'production';
+  const maxAge = Math.max(60, Math.min(session.expires_in || 3600, 60 * 60 * 24));
+
+  res.cookies.set(ADMIN_ACCESS_COOKIE, session.access_token, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+    maxAge,
+  });
+
+  if (session.refresh_token) {
+    res.cookies.set(ADMIN_REFRESH_COOKIE, session.refresh_token, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
+}
+
+export function clearAdminAuthCookies(res: NextResponse) {
+  const isProd = process.env.NODE_ENV === 'production';
+  for (const name of [ADMIN_ACCESS_COOKIE, ADMIN_REFRESH_COOKIE]) {
+    res.cookies.set(name, '', {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+    });
+  }
+}
+
 export type AdminAuthResult =
-  | { ok: true; userClient: SupabaseClient; userId: string }
+  | { ok: true; userClient: SupabaseClient; userId: string; refreshedSession?: Session }
   | { ok: false; response: NextResponse };
 
-/** Verifies Bearer JWT from Supabase Auth and confirms membership in `public.admins`. */
+/**
+ * Verifies Admin session from HttpOnly cookie (preferred) or Bearer JWT header,
+ * refreshing via HttpOnly refresh cookie if needed, and confirms `public.admins` membership.
+ */
 export async function requireAdminRequest(req: NextRequest): Promise<AdminAuthResult> {
   const { url, anonKey } = readSupabaseEnv();
   if (!url || !anonKey) {
     return {
       ok: false,
       response: NextResponse.json(
-        { ok: false, error: 'Supabase environment variables are not configured.' },
-        { status: 400 },
+        { ok: false, error: 'Authentication service is not configured.' },
+        { status: 503 },
       ),
     };
   }
 
   const authHeader = req.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
+  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const cookieToken = req.cookies.get(ADMIN_ACCESS_COOKIE)?.value?.trim() ?? '';
+  const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value?.trim() ?? '';
+
+  let activeToken = bearerToken || cookieToken;
+  let refreshedSession: Session | undefined;
+
+  if (!activeToken && !refreshToken) {
     return {
       ok: false,
       response: NextResponse.json(
-        { ok: false, error: 'Missing admin session token.' },
+        { ok: false, error: 'Authentication required.' },
         { status: 401 },
       ),
     };
   }
-  const token = authHeader.slice(7).trim();
 
-  const userClient = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
+  let userClient: SupabaseClient | null = null;
+  let userId: string | null = null;
 
-  const {
-    data: { user },
-    error: authError,
-  } = await userClient.auth.getUser(token);
+  if (activeToken) {
+    const candidate = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${activeToken}` } },
+    });
+    const {
+      data: { user },
+      error: authError,
+    } = await candidate.auth.getUser(activeToken);
 
-  if (authError || !user) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { ok: false, error: 'Invalid or expired session.' },
-        { status: 401 },
-      ),
-    };
+    if (!authError && user) {
+      userClient = candidate;
+      userId = user.id;
+    }
+  }
+
+  if (!userClient && refreshToken && !bearerToken) {
+    const refreshClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: refreshed, error: refreshErr } = await refreshClient.auth.refreshSession({
+      refresh_token: refreshToken,
+    });
+    if (!refreshErr && refreshed.session && refreshed.user) {
+      activeToken = refreshed.session.access_token;
+      refreshedSession = refreshed.session;
+      userId = refreshed.user.id;
+      userClient = createClient(url, anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${activeToken}` } },
+      });
+    }
+  }
+
+  if (!userClient || !userId) {
+    const res = NextResponse.json(
+      { ok: false, error: 'Invalid or expired session.' },
+      { status: 401 },
+    );
+    if (!bearerToken) clearAdminAuthCookies(res);
+    return { ok: false, response: res };
   }
 
   const { data: adminRow } = await userClient
     .from('admins')
     .select('user_id')
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   if (!adminRow) {
@@ -85,7 +161,43 @@ export async function requireAdminRequest(req: NextRequest): Promise<AdminAuthRe
     };
   }
 
-  return { ok: true, userClient, userId: user.id };
+  return { ok: true, userClient, userId, refreshedSession };
+}
+
+function isPrivateIpAddress(ip: string): boolean {
+  const normalized = ip.toLowerCase().replace(/^::ffff:/, '');
+  if (net.isIPv4(normalized)) {
+    const parts = normalized.split('.').map(Number);
+    const [a, b] = parts;
+    if (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      a >= 224
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  if (net.isIPv6(normalized)) {
+    if (
+      normalized === '::1' ||
+      normalized === '::' ||
+      normalized.startsWith('fc') ||
+      normalized.startsWith('fd') ||
+      normalized.startsWith('fe80')
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  return true;
 }
 
 /** Rejects loopback, link-local, private IP literals, and non-HTTP(S) URLs to prevent SSRF. */
@@ -97,6 +209,7 @@ export function isSafeExternalFeedUrl(raw: string): boolean {
 
     const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
+      !host ||
       host === 'localhost' ||
       host.endsWith('.localhost') ||
       host.endsWith('.local') ||
@@ -107,27 +220,27 @@ export function isSafeExternalFeedUrl(raw: string): boolean {
       return false;
     }
 
-    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-    if (ipv4) {
-      const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-      if (
-        a === 10 ||
-        a === 127 ||
-        a === 0 ||
-        (a === 169 && b === 254) ||
-        (a === 172 && b >= 16 && b <= 31) ||
-        (a === 192 && b === 168) ||
-        (a === 100 && b >= 64 && b <= 127)
-      ) {
-        return false;
-      }
-    }
-
-    if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
+    if (net.isIP(host) && isPrivateIpAddress(host)) {
       return false;
     }
 
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Performs syntactic SSRF validation plus DNS resolution check to prevent DNS-rebinding to private IPs. */
+export async function assertSafePublicDestination(raw: string): Promise<boolean> {
+  if (!isSafeExternalFeedUrl(raw)) return false;
+  try {
+    const u = new URL(raw.trim());
+    const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    if (net.isIP(host)) return !isPrivateIpAddress(host);
+
+    const records = await lookup(host, { all: true, verbatim: true });
+    if (!records || records.length === 0) return false;
+    return records.every((rec) => !isPrivateIpAddress(rec.address));
   } catch {
     return false;
   }

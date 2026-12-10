@@ -1,0 +1,126 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export interface RateLimitConfig {
+  limit: number;
+  windowMs: number;
+}
+
+export interface RateLimitResult {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  resetAt: number;
+  retryAfterSeconds: number;
+}
+
+interface BucketEntry {
+  count: number;
+  resetAt: number;
+}
+
+const MAX_STORE_SIZE = 10_000;
+const globalStore = globalThis as typeof globalThis & {
+  __easitexRateLimitStore?: Map<string, BucketEntry>;
+};
+
+const store =
+  globalStore.__easitexRateLimitStore ??
+  (globalStore.__easitexRateLimitStore = new Map<string, BucketEntry>());
+
+function pruneExpired(now: number) {
+  if (store.size < 1000) return;
+  for (const [k, entry] of store.entries()) {
+    if (entry.resetAt <= now) {
+      store.delete(k);
+    }
+  }
+  if (store.size > MAX_STORE_SIZE) {
+    const excess = store.size - MAX_STORE_SIZE;
+    let deleted = 0;
+    for (const k of store.keys()) {
+      store.delete(k);
+      deleted += 1;
+      if (deleted >= excess) break;
+    }
+  }
+}
+
+export function extractIpFromHeaders(headersList: { get(name: string): string | null }): string {
+  const xff = headersList.get('x-forwarded-for');
+  if (xff) {
+    const first = xff.split(',')[0]?.trim();
+    if (first && /^[a-fA-F0-9:.]{3,45}$/.test(first)) {
+      return first;
+    }
+  }
+  const realIp = headersList.get('x-real-ip')?.trim();
+  if (realIp && /^[a-fA-F0-9:.]{3,45}$/.test(realIp)) {
+    return realIp;
+  }
+  return 'unknown';
+}
+
+export function getClientIp(req: NextRequest | Request): string {
+  return extractIpFromHeaders(req.headers);
+}
+
+export function checkRateLimit(key: string, config: RateLimitConfig): RateLimitResult {
+  const now = Date.now();
+  pruneExpired(now);
+
+  const existing = store.get(key);
+  if (!existing || existing.resetAt <= now) {
+    const resetAt = now + config.windowMs;
+    store.set(key, { count: 1, resetAt });
+    return {
+      allowed: true,
+      limit: config.limit,
+      remaining: Math.max(0, config.limit - 1),
+      resetAt,
+      retryAfterSeconds: Math.ceil(config.windowMs / 1000),
+    };
+  }
+
+  existing.count += 1;
+  const remaining = Math.max(0, config.limit - existing.count);
+  const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+
+  return {
+    allowed: existing.count <= config.limit,
+    limit: config.limit,
+    remaining,
+    resetAt: existing.resetAt,
+    retryAfterSeconds,
+  };
+}
+
+export function rateLimitHeaders(result: RateLimitResult): Record<string, string> {
+  const headers: Record<string, string> = {
+    'X-RateLimit-Limit': String(result.limit),
+    'X-RateLimit-Remaining': String(result.remaining),
+    'X-RateLimit-Reset': String(Math.ceil(result.resetAt / 1000)),
+  };
+  if (!result.allowed) {
+    headers['Retry-After'] = String(result.retryAfterSeconds);
+  }
+  return headers;
+}
+
+export function tooManyRequestsResponse(
+  result: RateLimitResult,
+  extraHeaders: Record<string, string> = {},
+): NextResponse {
+  return NextResponse.json(
+    {
+      ok: false,
+      error: `Too many requests. Please wait ${result.retryAfterSeconds} seconds and try again.`,
+    },
+    {
+      status: 429,
+      headers: {
+        ...extraHeaders,
+        ...rateLimitHeaders(result),
+      },
+    },
+  );
+}

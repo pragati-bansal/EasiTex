@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { slugSchema } from './schemas';
 import { getCacheableServerClient, getServerClient } from './supabase';
 import type { Article, Category, ExternalNewsItem } from './types';
 
@@ -58,13 +59,16 @@ export async function getPublishedArticlesByCategory(category: Category): Promis
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
+  const parsedSlug = slugSchema.safeParse(slug);
+  if (!parsedSlug.success) return null;
+
   try {
     const sb = getServerClient();
     if (!sb) return null;
     const { data, error } = await sb
       .from('easitex_posts')
       .select('*')
-      .eq('slug', slug)
+      .eq('slug', parsedSlug.data)
       .eq('published', true)
       .maybeSingle();
     if (!error && data) return data as Article;
