@@ -291,7 +291,7 @@ async function fetchSafeXml(feedUrl: string, signal: AbortSignal): Promise<strin
 
 export async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExternalNews[]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+  const timer = setTimeout(() => controller.abort(), 6500);
 
   try {
     const xml = await fetchSafeXml(feed.url, controller.signal);
