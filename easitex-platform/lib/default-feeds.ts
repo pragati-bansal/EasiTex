@@ -29,16 +29,16 @@ export const TEXTILE_FEEDS: FeedSource[] = [
   {
     label: 'The Indian Textile Journal',
     defaultSourceName: 'The Indian Textile Journal',
-    url: 'https://indiantextilejournal.com/feed',
+    url: 'https://indiantextilejournal.com/feed/',
   },
   {
     label: 'Textile South Asia',
     defaultSourceName: 'Textile South Asia',
-    url: 'https://textilesouthasia.com/feed',
+    url: 'https://textilesouthasia.com/feed/',
   },
   {
     label: 'Apparel Views',
     defaultSourceName: 'Apparel Views',
-    url: 'https://apparelviews.com/feed',
+    url: 'https://www.apparelviews.com/feed/',
   },
 ];

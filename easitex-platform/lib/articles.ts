@@ -97,75 +97,77 @@ export async function getRelatedArticles(article: Article, limit = 3): Promise<A
   return [...sameCategory, ...others].slice(0, limit);
 }
 
-const getExternalNewsPoolCached = unstable_cache(
-  async (): Promise<ExternalNewsItem[]> => {
-    try {
-      const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
-      const { decodeHtmlEntities } = await import('./sanitize');
+async function fetchExternalNewsPoolUncached(): Promise<ExternalNewsItem[]> {
+  try {
+    const { aggregateTextileNews, isTextileRelevant } = await import('./rss-aggregator');
+    const { decodeHtmlEntities } = await import('./sanitize');
 
-      const [liveReport, dbRows] = await Promise.all([
-        aggregateTextileNews().catch(() => null),
-        (async () => {
-          try {
-            const sb = getCacheableServerClient();
-            if (!sb) return [] as ExternalNewsItem[];
-            const { data, error } = await sb
-              .from('external_news')
-              .select('*')
-              .eq('is_approved', true)
-              .order('published_at', { ascending: false })
-              .limit(60);
-            if (error || !data) return [] as ExternalNewsItem[];
-            return data as ExternalNewsItem[];
-          } catch {
-            return [] as ExternalNewsItem[];
-          }
-        })(),
-      ]);
+    const [liveReport, dbRows] = await Promise.all([
+      aggregateTextileNews().catch(() => null),
+      (async () => {
+        try {
+          const sb = getCacheableServerClient();
+          if (!sb) return [] as ExternalNewsItem[];
+          const { data, error } = await sb
+            .from('external_news')
+            .select('*')
+            .eq('is_approved', true)
+            .order('published_at', { ascending: false })
+            .limit(60);
+          if (error || !data) return [] as ExternalNewsItem[];
+          return data as ExternalNewsItem[];
+        } catch {
+          return [] as ExternalNewsItem[];
+        }
+      })(),
+    ]);
 
-      const seenUrls = new Set<string>();
-      const combined: ExternalNewsItem[] = [];
+    const seenUrls = new Set<string>();
+    const combined: ExternalNewsItem[] = [];
 
-      dbRows.forEach((row) => {
-        const cleanTitle = decodeHtmlEntities(row.title);
-        const cleanSource = decodeHtmlEntities(row.source_name);
-        if (!seenUrls.has(row.source_url) && isTextileRelevant(cleanTitle)) {
-          seenUrls.add(row.source_url);
+    dbRows.forEach((row) => {
+      const cleanTitle = decodeHtmlEntities(row.title);
+      const cleanSource = decodeHtmlEntities(row.source_name);
+      if (!seenUrls.has(row.source_url) && isTextileRelevant(cleanTitle)) {
+        seenUrls.add(row.source_url);
+        combined.push({
+          ...row,
+          title: cleanTitle,
+          source_name: cleanSource,
+        });
+      }
+    });
+
+    if (liveReport && liveReport.items.length > 0) {
+      liveReport.items.forEach((item, idx) => {
+        if (!seenUrls.has(item.source_url)) {
+          seenUrls.add(item.source_url);
           combined.push({
-            ...row,
-            title: cleanTitle,
-            source_name: cleanSource,
+            id: `live-${idx}-${Buffer.from(item.source_url).toString('base64url').slice(0, 10)}`,
+            title: item.title,
+            source_name: item.source_name,
+            source_url: item.source_url,
+            category: item.category,
+            ...(item.image_url ? { image_url: item.image_url } : {}),
+            published_at: item.published_at,
+            is_approved: true,
           });
         }
       });
-
-      if (liveReport && liveReport.items.length > 0) {
-        liveReport.items.forEach((item, idx) => {
-          if (!seenUrls.has(item.source_url)) {
-            seenUrls.add(item.source_url);
-            combined.push({
-              id: `live-${idx}-${Buffer.from(item.source_url).toString('base64url').slice(0, 10)}`,
-              title: item.title,
-              source_name: item.source_name,
-              source_url: item.source_url,
-              category: item.category,
-              ...(item.image_url ? { image_url: item.image_url } : {}),
-              published_at: item.published_at,
-              is_approved: true,
-            });
-          }
-        });
-      }
-
-      combined.sort(
-        (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
-      );
-      return combined.slice(0, 60);
-    } catch (err) {
-      console.error('external news aggregation failed:', err instanceof Error ? err.message : err);
-      return [];
     }
-  },
+
+    combined.sort(
+      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+    );
+    return combined.slice(0, 60);
+  } catch (err) {
+    console.error('external news aggregation failed:', err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+const getExternalNewsPoolCached = unstable_cache(
+  fetchExternalNewsPoolUncached,
   ['external-wire-news-pool'],
   { revalidate: 300, tags: ['wire-news'] },
 );
@@ -175,7 +177,10 @@ const getExternalNewsPoolCached = unstable_cache(
  * admin sync or manual Refresh), merged with approved Supabase `external_news` rows.
  */
 export async function getExternalNews(limit = 9): Promise<ExternalNewsItem[]> {
-  const pool = await getExternalNewsPoolCached();
+  let pool = await getExternalNewsPoolCached();
+  if (pool.length === 0) {
+    pool = await fetchExternalNewsPoolUncached();
+  }
   return pool.slice(0, limit);
 }
 

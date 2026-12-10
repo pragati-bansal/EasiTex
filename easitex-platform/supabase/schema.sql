@@ -314,7 +314,7 @@ values
   (
     'The Indian Textile Journal',
     'The Indian Textile Journal',
-    'https://indiantextilejournal.com/feed',
+    'https://indiantextilejournal.com/feed/',
     false,
     true,
     false
@@ -322,7 +322,7 @@ values
   (
     'Textile South Asia',
     'Textile South Asia',
-    'https://textilesouthasia.com/feed',
+    'https://textilesouthasia.com/feed/',
     false,
     true,
     false
@@ -330,7 +330,7 @@ values
   (
     'Apparel Views',
     'Apparel Views',
-    'https://apparelviews.com/feed',
+    'https://www.apparelviews.com/feed/',
     false,
     true,
     false

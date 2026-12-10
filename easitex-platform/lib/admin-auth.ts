@@ -238,7 +238,7 @@ export async function assertSafePublicDestination(raw: string): Promise<boolean>
     const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (net.isIP(host)) return !isPrivateIpAddress(host);
 
-    const records = await lookup(host, { all: true, verbatim: true });
+    const records = await lookup(host, { all: true });
     if (!records || records.length === 0) return false;
     return records.every((rec) => !isPrivateIpAddress(rec.address));
   } catch {
