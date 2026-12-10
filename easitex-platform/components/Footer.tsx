@@ -47,13 +47,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/compliance-saas" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Compliance SaaS
-                </Link>
-              </li>
-              <li>
-                <Link href="/climate-tech" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Climate-Tech
+                <Link href="/knowledge-hub" className="inline-flex min-h-[40px] items-center hover:text-forest">
+                  Knowledge Hub
                 </Link>
               </li>
               <li>
@@ -64,36 +59,31 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Intelligence & Syndication */}
+          {/* Publication & Quiet RSS Link */}
           <div>
             <p className="text-[11px] font-semibold tracking-micro uppercase text-ink">
-              Intelligence
+              Publication
             </p>
             <ul className="mt-3 space-y-1 text-sm text-charcoal">
               <li>
                 <Link href="/knowledge-hub" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Knowledge Hub
+                  Editorial Briefs
                 </Link>
               </li>
               <li>
-                <a href="/rss.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
-                  Outbound Partner Feed (/rss.xml)
-                </a>
-              </li>
-              <li>
-                <a href="/rss-wire.xml" className="inline-flex min-h-[40px] items-center font-semibold text-forest hover:underline">
-                  Inbound Live Wire (/rss-wire.xml)
-                </a>
-              </li>
-              <li>
-                <Link href="/rss-feeds" className="inline-flex min-h-[40px] items-center hover:text-forest">
-                  Partner RSS Integration Guide
+                <Link href="/knowledge-hub#textile-wire" className="inline-flex min-h-[40px] items-center hover:text-forest">
+                  Industry Wire
                 </Link>
+              </li>
+              <li>
+                <a href="/rss.xml" className="inline-flex min-h-[40px] items-center text-muted hover:text-forest">
+                  RSS Feed
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Separate Email Briefing Subscription */}
+          {/* Email Briefing Subscription */}
           <div className="border border-rule bg-paper p-5 sm:p-6">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
               Email Briefing Subscription

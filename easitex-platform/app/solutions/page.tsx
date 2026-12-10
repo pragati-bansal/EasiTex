@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import IndustryApplications from '@/components/IndustryApplications';
+import ProductRoadmapSections from '@/components/ProductRoadmapSections';
 
 export const metadata: Metadata = {
   title: 'Solutions',
@@ -172,7 +173,7 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <section className="bg-paper py-12 sm:py-16 lg:py-20">
+      <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <div className="mb-8 max-w-2xl sm:mb-10">
             <p className="text-[11px] font-semibold tracking-micro uppercase text-forest">
@@ -185,6 +186,10 @@ export default function SolutionsPage() {
           <IndustryApplications />
         </div>
       </section>
+
+      <div id="climate-tech">
+        <ProductRoadmapSections bg="ivory" />
+      </div>
     </div>
   );
 }
