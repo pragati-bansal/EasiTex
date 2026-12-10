@@ -353,11 +353,11 @@ export function renderRssFeedHtml({
 
       <div class="feed-box">
         <div>
-          <p class="feed-url-label">RSS 2.0 Syndication Endpoint (CORS Enabled)</p>
+          <p class="feed-url-label">RSS 2.0 Syndication Endpoint</p>
           <div class="feed-url" id="rss-feed-url">${escapeHtml(feedUrl)}</div>
         </div>
         <div class="actions">
-          <button type="button" class="btn" id="copy-feed-btn">Copy Feed URL</button>
+          <button type="button" class="btn" id="copy-feed-btn" data-self-path="${escapeHtml(selfPath)}">Copy Feed URL</button>
           <a class="btn btn-outline" href="${escapeHtml(rawXmlHref)}">View Raw XML</a>
         </div>
       </div>
@@ -381,7 +381,8 @@ export function renderRssFeedHtml({
       var btn = document.getElementById('copy-feed-btn');
       var urlEl = document.getElementById('rss-feed-url');
       if (!btn || !urlEl) return;
-      var url = window.location.origin + '${selfPath}';
+      var selfPath = btn.getAttribute('data-self-path') || '/rss.xml';
+      var url = window.location.origin + selfPath;
       urlEl.textContent = url;
       btn.addEventListener('click', function () {
         if (navigator.clipboard && navigator.clipboard.writeText) {

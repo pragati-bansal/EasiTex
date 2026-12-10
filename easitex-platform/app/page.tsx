@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import DppPassportPreview from '@/components/DppPassportPreview';
 import DualNewsStream from '@/components/DualNewsStream';
 import HomeHeroShowcase, { type HeroNewsSlide } from '@/components/HomeHeroShowcase';
 import WireImage from '@/components/WireImage';
 import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
 import { formatDate, formatTimeAgo } from '@/lib/format';
-import { safeHttpUrl, safeMediaUrl } from '@/lib/safe-url';
+import { safeHttpUrl } from '@/lib/safe-url';
 import { decodeHtmlEntities } from '@/lib/sanitize';
 import type { Article, ExternalNewsItem } from '@/lib/types';
 
@@ -60,12 +61,6 @@ function ArrowUpRightIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-const HERO_IMAGE_FALLBACKS = [
-  { primary: '/images/panoramic-looms.jpg', secondary: '/images/collage-handloom.jpg' },
-  { primary: '/images/panoramic-mill.jpg', secondary: '/images/collage-beaming.jpg' },
-  { primary: '/images/panoramic-inspection.jpg', secondary: '/images/collage-garment.jpg' },
-] as const;
-
 function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[]): HeroNewsSlide[] {
   const mixed: ({ kind: 'article'; item: Article } | { kind: 'wire'; item: ExternalNewsItem })[] = [];
   const maxCount = Math.max(articles.length, wireItems.length);
@@ -77,11 +72,9 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
   const slides: HeroNewsSlide[] = [];
   for (const entry of mixed) {
     if (slides.length >= 3) break;
-    const fallback = HERO_IMAGE_FALLBACKS[slides.length % HERO_IMAGE_FALLBACKS.length];
 
     if (entry.kind === 'article') {
       const a = entry.item;
-      const safeImg = safeMediaUrl(a.cover_image_url);
       slides.push({
         id: `hero-orig-${a.id}`,
         title: decodeHtmlEntities(a.title),
@@ -91,8 +84,6 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
         dateLabel: formatDate(a.published_at),
         href: `/knowledge-hub/${encodeURIComponent(a.slug)}`,
         isExternal: false,
-        imageSrc: safeImg ?? fallback.primary,
-        fallbackSrc: fallback.secondary,
       });
       continue;
     }
@@ -100,7 +91,6 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
     const w = entry.item;
     const href = safeHttpUrl(w.source_url);
     if (!href) continue;
-    const safeImg = safeMediaUrl(w.image_url);
     slides.push({
       id: `hero-wire-${w.id}`,
       title: decodeHtmlEntities(w.title),
@@ -109,8 +99,6 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
       dateLabel: formatTimeAgo(w.published_at),
       href,
       isExternal: true,
-      imageSrc: safeImg ?? fallback.primary,
-      fallbackSrc: fallback.secondary,
     });
   }
 
@@ -229,14 +217,7 @@ export default async function HomePage() {
                   </span>
                 </div>
 
-                <div className="mt-5 overflow-hidden rounded-2xl border border-rule bg-paper aspect-[16/9]">
-                  <WireImage
-                    src="/images/dpp-eu-passport.svg"
-                    fallbackSrc="/images/panoramic-mill.jpg"
-                    alt="EU ESPR Digital Product Passport schema preview"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                </div>
+                <DppPassportPreview />
 
                 <h3 className="mt-6 font-serif text-2xl font-bold leading-tight text-ink transition-colors group-hover:text-forest sm:text-3xl">
                   Compliance SaaS &amp; Regulatory Readiness
@@ -262,40 +243,45 @@ export default async function HomePage() {
             {/* Wide Right-Top Visual Tile */}
             <Link
               href="/solutions#traceability"
-              className="group grid grid-cols-1 items-center gap-5 rounded-[28px] border border-rule bg-sagemist p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 sm:grid-cols-12 sm:p-7 md:col-span-2 lg:col-span-6"
+              className="group flex h-full flex-col justify-between gap-4 rounded-[28px] border border-rule bg-sagemist p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/50 sm:p-7 md:col-span-2 lg:col-span-6"
             >
-              <div className="flex h-full flex-col justify-between sm:col-span-7">
-                <div>
-                  <span className="inline-block rounded-full border border-forest/25 bg-paper/80 px-3 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
-                    Chain of Custody
-                  </span>
-                  <h3 className="mt-3.5 font-serif text-2xl font-bold leading-snug text-ink transition-colors group-hover:text-forest">
-                    Supply-Chain Traceability
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-[1.65] text-charcoal">
-                    Lot-level fibre-to-garment mapping linking cotton bales, spinning yields, and wet-processing batches with mass-balance reconciliation.
-                  </p>
-                </div>
-                <p className="mt-4 text-[11px] font-semibold tracking-micro uppercase text-forest">
-                  Ginning → Spinning → Dyehouse → Export
-                </p>
-              </div>
-
-              <div className="relative sm:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-ink/10 bg-paper aspect-[4/3]">
-                  <WireImage
-                    src="/images/panoramic-cotton.jpg"
-                    fallbackSrc="/images/collage-cotton.jpg"
-                    alt="Verified cotton provenance from bale to export"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-block rounded-full border border-forest/25 bg-paper/80 px-3 py-1 text-[10px] font-semibold tracking-micro uppercase text-forest">
+                  Chain of Custody
+                </span>
                 <span
-                  className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink shadow-sm transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-forest group-hover:text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink shadow-sm transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-forest group-hover:text-white"
                   aria-hidden="true"
                 >
                   <ArrowUpRightIcon size={14} />
                 </span>
+              </div>
+
+              <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+                <div className="flex h-full flex-col justify-between sm:col-span-7">
+                  <div>
+                    <h3 className="font-serif text-2xl font-bold leading-snug text-ink transition-colors group-hover:text-forest">
+                      Supply-Chain Traceability
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-[1.65] text-charcoal">
+                      Lot-level fibre-to-garment mapping linking cotton bales, spinning yields, and wet-processing batches with mass-balance reconciliation.
+                    </p>
+                  </div>
+                  <p className="mt-4 text-[11px] font-semibold tracking-micro uppercase text-forest">
+                    Ginning → Spinning → Dyehouse → Export
+                  </p>
+                </div>
+
+                <div className="sm:col-span-5">
+                  <div className="overflow-hidden rounded-2xl border border-ink/10 bg-paper aspect-[4/3]">
+                    <WireImage
+                      src="/images/panoramic-cotton.jpg"
+                      fallbackSrc="/images/collage-cotton.jpg"
+                      alt="Verified cotton provenance from bale to export"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </div>
               </div>
             </Link>
 
@@ -319,10 +305,10 @@ export default async function HomePage() {
 
                 <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-newsprint aspect-[16/10]">
                   <WireImage
-                    src="/images/collage-warp.jpg"
-                    fallbackSrc="/images/circular-fiber-research.svg"
-                    alt="Material verification and primary mill LCA research"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    src="/images/easitex-scanner-kit.png"
+                    fallbackSrc="/images/panoramic-mill.jpg"
+                    alt="EasiTex handheld NIR fibre verification scanner on organic cotton swatches"
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
 
@@ -356,7 +342,7 @@ export default async function HomePage() {
                 <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-newsprint aspect-[16/10]">
                   <WireImage
                     src="/images/panoramic-inspection.jpg"
-                    fallbackSrc="/images/collage-garment.jpg"
+                    fallbackSrc="/images/panoramic-looms.jpg"
                     alt="Textile research and global regulatory intelligence"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />

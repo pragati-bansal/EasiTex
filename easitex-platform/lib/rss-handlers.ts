@@ -1,4 +1,6 @@
 import { getExternalNews, getPublishedArticles } from './articles';
+import { createCorsPreflightResponse, getCorsHeaders } from './cors';
+import { checkRateLimit, getClientIp, rateLimitHeaders } from './rate-limit';
 import { buildRss, buildWireRss } from './rss';
 import { buildUnifiedFeedItems, renderRssFeedHtml } from './rss-html';
 import { SEED_ARTICLES, SEED_EXTERNAL_NEWS } from './seed';
@@ -6,24 +8,30 @@ import { SITE } from './site';
 
 const BASE_FEED_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store, max-age=0',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
   'X-Content-Type-Options': 'nosniff',
-  Vary: 'Accept, Sec-Fetch-Dest, Sec-Fetch-Mode',
+  Vary: 'Accept, Origin, Sec-Fetch-Dest, Sec-Fetch-Mode',
 };
 
-export const RSS_CORS_HEADERS: Record<string, string> = {
-  ...BASE_FEED_HEADERS,
-  'Content-Type': 'application/xml; charset=utf-8',
-};
+export function createRssOptionsResponse(req: Request) {
+  return createCorsPreflightResponse(req, 'GET, HEAD, OPTIONS', false);
+}
 
-const RSS_HTML_HEADERS: Record<string, string> = {
-  ...BASE_FEED_HEADERS,
-  'Content-Type': 'text/html; charset=utf-8',
-};
-
-export function createRssOptionsResponse() {
-  return new Response(null, { status: 204, headers: RSS_CORS_HEADERS });
+function checkFeedRateLimit(req?: Request) {
+  if (!req) return null;
+  const ip = getClientIp(req);
+  const result = checkRateLimit(`rss-feed:${ip}`, { limit: 60, windowMs: 60 * 1000 });
+  if (!result.allowed) {
+    return new Response('Too many requests. Please try again later.', {
+      status: 429,
+      headers: {
+        ...BASE_FEED_HEADERS,
+        ...getCorsHeaders(req, 'GET, HEAD, OPTIONS'),
+        ...rateLimitHeaders(result),
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+    });
+  }
+  return null;
 }
 
 /**
@@ -56,6 +64,9 @@ export async function createOutboundRssResponse(
   selfPath: '/rss.xml' | '/api/rss/outbound',
   req?: Request,
 ) {
+  const limited = checkFeedRateLimit(req);
+  if (limited) return limited;
+
   let articles = SEED_ARTICLES.filter((a) => a.published).slice(0, 20);
   try {
     articles = await getPublishedArticles(20);
@@ -72,15 +83,27 @@ export async function createOutboundRssResponse(
       selfPath,
       items: buildUnifiedFeedItems(articles, []),
     });
-    return new Response(html, { headers: RSS_HTML_HEADERS });
+    return new Response(html, {
+      headers: {
+        ...BASE_FEED_HEADERS,
+        'Content-Type': 'text/html; charset=utf-8',
+      },
+    });
   }
 
   return new Response(buildRss(articles, selfPath), {
-    headers: RSS_CORS_HEADERS,
+    headers: {
+      ...BASE_FEED_HEADERS,
+      ...getCorsHeaders(req, 'GET, HEAD, OPTIONS'),
+      'Content-Type': 'application/xml; charset=utf-8',
+    },
   });
 }
 
 export async function createWireRssResponse(req?: Request) {
+  const limited = checkFeedRateLimit(req);
+  if (limited) return limited;
+
   let items = SEED_EXTERNAL_NEWS;
   try {
     items = await getExternalNews(50);
@@ -97,10 +120,19 @@ export async function createWireRssResponse(req?: Request) {
       selfPath: '/rss-wire.xml',
       items: buildUnifiedFeedItems([], items),
     });
-    return new Response(html, { headers: RSS_HTML_HEADERS });
+    return new Response(html, {
+      headers: {
+        ...BASE_FEED_HEADERS,
+        'Content-Type': 'text/html; charset=utf-8',
+      },
+    });
   }
 
   return new Response(buildWireRss(items), {
-    headers: RSS_CORS_HEADERS,
+    headers: {
+      ...BASE_FEED_HEADERS,
+      ...getCorsHeaders(req, 'GET, HEAD, OPTIONS'),
+      'Content-Type': 'application/xml; charset=utf-8',
+    },
   });
 }

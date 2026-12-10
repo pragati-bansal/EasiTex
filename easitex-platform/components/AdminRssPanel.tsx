@@ -1,10 +1,7 @@
 'use client';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { revalidateEditorialPaths } from '@/app/actions';
-import { TEXTILE_FEEDS } from '@/lib/default-feeds';
 import { formatDate } from '@/lib/format';
 import {
   WIRE_CATEGORIES,
@@ -52,7 +49,6 @@ const fieldCls =
   'min-h-[42px] w-full border border-rule bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none';
 
 export default function AdminRssPanel({
-  sb,
   feeds,
   feedsTableMissing,
   wireItems,
@@ -61,7 +57,6 @@ export default function AdminRssPanel({
   onNotice,
   onReload,
 }: {
-  sb: SupabaseClient;
   feeds: RssFeedRecord[];
   feedsTableMissing: boolean;
   wireItems: ExternalNewsItem[];
@@ -98,43 +93,51 @@ export default function AdminRssPanel({
     onNotice(null);
 
     const payload = {
+      id: feedDraft.id,
       label: feedDraft.label.trim(),
       default_source_name: feedDraft.default_source_name.trim(),
       url: feedDraft.url.trim(),
       is_google_news: feedDraft.is_google_news,
       is_active: feedDraft.is_active,
       skip_keyword_filter: feedDraft.skip_keyword_filter,
-      updated_at: new Date().toISOString(),
     };
 
-    const { error } = feedDraft.id
-      ? await sb.from('rss_feeds').update(payload).eq('id', feedDraft.id)
-      : await sb.from('rss_feeds').insert(payload);
-
-    setSavingFeed(false);
-
-    if (error) {
-      onNotice({
-        ok: false,
-        text:
-          error.code === '23505'
-            ? 'That RSS feed URL is already registered.'
-            : `Could not save RSS feed: ${error.message}`,
+    try {
+      const res = await fetch('/api/admin/feeds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      return;
-    }
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        errors?: Record<string, string>;
+      };
 
-    onNotice({
-      ok: true,
-      text: feedDraft.id
-        ? `Updated RSS feed "${payload.label}". Click "Sync All Active Feeds Now" to pull latest items.`
-        : `Added RSS feed "${payload.label}". Click "Sync All Active Feeds Now" to pull latest items.`,
-    });
-    setFeedDraft(EMPTY_FEED);
-    setTestPreview(null);
-    await revalidateEditorialPaths();
-    await onReload();
-    router.refresh();
+      setSavingFeed(false);
+      if (!res.ok || !json.ok) {
+        if (json.errors) setFeedErrors(json.errors);
+        onNotice({
+          ok: false,
+          text: json.error ?? 'Could not save RSS feed.',
+        });
+        return;
+      }
+
+      onNotice({
+        ok: true,
+        text: feedDraft.id
+          ? `Updated RSS feed "${payload.label}". Click "Sync All Active Feeds Now" to pull latest items.`
+          : `Added RSS feed "${payload.label}". Click "Sync All Active Feeds Now" to pull latest items.`,
+      });
+      setFeedDraft(EMPTY_FEED);
+      setTestPreview(null);
+      await onReload();
+      router.refresh();
+    } catch {
+      setSavingFeed(false);
+      onNotice({ ok: false, text: 'Could not save RSS feed.' });
+    }
   }
 
   async function testFeedUrl(target?: {
@@ -154,20 +157,9 @@ export default function AdminRssPanel({
     setTestingFeed(true);
     setTestPreview(null);
     try {
-      const {
-        data: { session },
-      } = await sb.auth.getSession();
-      if (!session?.access_token) {
-        setTestPreview({ ok: false, message: 'Admin session expired. Sign in again.' });
-        return;
-      }
-
       const res = await fetch('/api/admin/test-feed', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           url,
           label: candidate.label,
@@ -191,10 +183,10 @@ export default function AdminRssPanel({
           items: json.preview ?? [],
         });
       }
-    } catch (err) {
+    } catch {
       setTestPreview({
         ok: false,
-        message: err instanceof Error ? err.message : 'Test request failed.',
+        message: 'Test request failed.',
       });
     } finally {
       setTestingFeed(false);
@@ -206,62 +198,69 @@ export default function AdminRssPanel({
     setSeedingDefaults(true);
     onNotice(null);
 
-    const rows = TEXTILE_FEEDS.map((f) => ({
-      label: f.label,
-      default_source_name: f.defaultSourceName,
-      url: f.url,
-      is_google_news: Boolean(f.isGoogleNews),
-      is_active: true,
-      skip_keyword_filter: Boolean(f.skipKeywordFilter),
-    }));
-
-    const { error } = await sb
-      .from('rss_feeds')
-      .upsert(rows, { onConflict: 'url', ignoreDuplicates: true });
-
-    setSeedingDefaults(false);
-    if (error) {
-      onNotice({ ok: false, text: `Could not import default feeds: ${error.message}` });
-    } else {
-      onNotice({ ok: true, text: `Imported ${rows.length} default textile RSS feeds.` });
-      await revalidateEditorialPaths();
-      await onReload();
-      router.refresh();
+    try {
+      const res = await fetch('/api/admin/feeds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ importDefaults: true }),
+      });
+      const json = (await res.json()) as { ok?: boolean; count?: number; error?: string };
+      setSeedingDefaults(false);
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not import default feeds.' });
+      } else {
+        onNotice({ ok: true, text: `Imported ${json.count ?? 6} default textile RSS feeds.` });
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      setSeedingDefaults(false);
+      onNotice({ ok: false, text: 'Could not import default feeds.' });
     }
   }
 
   async function toggleFeedActive(feed: RssFeedRecord) {
-    const { error } = await sb
-      .from('rss_feeds')
-      .update({ is_active: !feed.is_active, updated_at: new Date().toISOString() })
-      .eq('id', feed.id);
-
-    if (error) {
-      onNotice({ ok: false, text: error.message });
-    } else {
-      onNotice({
-        ok: true,
-        text: feed.is_active
-          ? `Paused "${feed.label}". It will be skipped during RSS aggregation.`
-          : `Activated "${feed.label}".`,
+    try {
+      const res = await fetch('/api/admin/feeds', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: feed.id, is_active: !feed.is_active }),
       });
-      await revalidateEditorialPaths();
-      await onReload();
-      router.refresh();
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not update feed.' });
+      } else {
+        onNotice({
+          ok: true,
+          text: feed.is_active
+            ? `Paused "${feed.label}". It will be skipped during RSS aggregation.`
+            : `Activated "${feed.label}".`,
+        });
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not update feed.' });
     }
   }
 
   async function deleteFeed(feed: RssFeedRecord) {
     if (!window.confirm(`Remove RSS feed "${feed.label}"?`)) return;
-    const { error } = await sb.from('rss_feeds').delete().eq('id', feed.id);
-    if (error) {
-      onNotice({ ok: false, text: error.message });
-    } else {
-      if (feedDraft.id === feed.id) setFeedDraft(EMPTY_FEED);
-      onNotice({ ok: true, text: `Removed RSS feed "${feed.label}".` });
-      await revalidateEditorialPaths();
-      await onReload();
-      router.refresh();
+    try {
+      const res = await fetch(`/api/admin/feeds?id=${encodeURIComponent(feed.id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not remove RSS feed.' });
+      } else {
+        if (feedDraft.id === feed.id) setFeedDraft(EMPTY_FEED);
+        onNotice({ ok: true, text: `Removed RSS feed "${feed.label}".` });
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not remove RSS feed.' });
     }
   }
 
@@ -296,59 +295,71 @@ export default function AdminRssPanel({
     }
 
     setSavingWire(true);
-    const { error } = await sb.from('external_news').insert({
-      title,
-      source_name,
-      source_url,
-      category: wireDraft.category,
-      published_at: new Date().toISOString(),
-      is_approved: true,
-    });
-    setSavingWire(false);
-
-    if (error) {
-      onNotice({
-        ok: false,
-        text:
-          error.code === '23505'
-            ? 'A wire item with that URL already exists.'
-            : `Could not add wire item: ${error.message}`,
+    try {
+      const res = await fetch('/api/admin/wire', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          source_name,
+          source_url,
+          category: wireDraft.category,
+        }),
       });
-      return;
-    }
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      setSavingWire(false);
 
-    setWireDraft(EMPTY_WIRE);
-    setShowManualWire(false);
-    onNotice({ ok: true, text: 'Added manual dispatch to Global Textile Wire.' });
-    await revalidateEditorialPaths();
-    await onReload();
-    router.refresh();
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not add wire item.' });
+        return;
+      }
+
+      setWireDraft(EMPTY_WIRE);
+      setShowManualWire(false);
+      onNotice({ ok: true, text: 'Added manual dispatch to Global Textile Wire.' });
+      await onReload();
+      router.refresh();
+    } catch {
+      setSavingWire(false);
+      onNotice({ ok: false, text: 'Could not add wire item.' });
+    }
   }
 
   async function toggleWireApproval(item: ExternalNewsItem) {
-    const { error } = await sb
-      .from('external_news')
-      .update({ is_approved: !item.is_approved })
-      .eq('id', item.id);
-    if (error) {
-      onNotice({ ok: false, text: error.message });
-    } else {
-      await revalidateEditorialPaths();
-      await onReload();
-      router.refresh();
+    try {
+      const res = await fetch('/api/admin/wire', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, is_approved: !item.is_approved }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not update wire item.' });
+      } else {
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not update wire item.' });
     }
   }
 
   async function deleteWireItem(item: ExternalNewsItem) {
     if (!window.confirm(`Delete wire item "${item.title}"?`)) return;
-    const { error } = await sb.from('external_news').delete().eq('id', item.id);
-    if (error) {
-      onNotice({ ok: false, text: error.message });
-    } else {
-      onNotice({ ok: true, text: 'Wire dispatch deleted.' });
-      await revalidateEditorialPaths();
-      await onReload();
-      router.refresh();
+    try {
+      const res = await fetch(`/api/admin/wire?id=${encodeURIComponent(item.id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not delete wire item.' });
+      } else {
+        onNotice({ ok: true, text: 'Wire dispatch deleted.' });
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not delete wire item.' });
     }
   }
 

@@ -1,17 +1,14 @@
 'use client';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { formatDate } from '@/lib/format';
 import type { AssessmentRecord, SubscriberRecord } from '@/lib/types';
 
 export default function AdminAudiencePanel({
-  sb,
   subscribers,
   assessments,
   onNotice,
   onReload,
 }: {
-  sb: SupabaseClient;
   subscribers: SubscriberRecord[];
   assessments: AssessmentRecord[];
   onNotice: (n: { ok: boolean; text: string } | null) => void;
@@ -19,12 +16,19 @@ export default function AdminAudiencePanel({
 }) {
   async function removeSubscriber(sub: SubscriberRecord) {
     if (!window.confirm(`Remove subscriber "${sub.email}"?`)) return;
-    const { error } = await sb.from('subscribers').delete().eq('id', sub.id);
-    if (error) {
-      onNotice({ ok: false, text: error.message });
-    } else {
+    try {
+      const res = await fetch(`/api/admin/subscribers?id=${encodeURIComponent(sub.id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not remove subscriber.' });
+        return;
+      }
       onNotice({ ok: true, text: `Removed subscriber ${sub.email}.` });
       await onReload();
+    } catch {
+      onNotice({ ok: false, text: 'Could not remove subscriber.' });
     }
   }
 

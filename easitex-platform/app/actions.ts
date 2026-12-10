@@ -1,8 +1,10 @@
 'use server';
 
-import { getServerClient } from '@/lib/supabase';
+import { headers } from 'next/headers';
+import { checkRateLimit, extractIpFromHeaders } from '@/lib/rate-limit';
+import { inquirySchema } from '@/lib/schemas';
+import { getAdminServiceClient, getServerClient } from '@/lib/supabase';
 import type { FormState } from '@/lib/types';
-import { validateInquiry } from '@/lib/validation';
 
 const val = (fd: FormData, k: string) =>
   typeof fd.get(k) === 'string' ? (fd.get(k) as string).trim() : '';
@@ -11,17 +13,32 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
   // Honeypot field for spam bots
   if (val(fd, 'website')) return { ok: true, message: 'Thank you.' };
 
-  const input = {
-    kind: 'newsletter',
-    email: val(fd, 'email'),
-  };
-
-  const errors = validateInquiry(input);
-  if (Object.keys(errors).length) {
-    return { ok: false, message: 'Please review the highlighted email field.', errors };
+  const headerList = headers();
+  const ip = extractIpFromHeaders(headerList);
+  const rate = checkRateLimit(`inquiry:${ip}`, { limit: 5, windowMs: 10 * 60 * 1000 });
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      message: `Too many requests. Please wait ${rate.retryAfterSeconds} seconds and try again.`,
+    };
   }
 
-  const sb = getServerClient();
+  const parsed = inquirySchema.safeParse({
+    email: val(fd, 'email'),
+    website: val(fd, 'website'),
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: 'Please review the highlighted email field.',
+      errors: {
+        email: parsed.error.issues[0]?.message ?? 'Enter a valid email address.',
+      },
+    };
+  }
+
+  const sb = getAdminServiceClient() ?? getServerClient();
   if (!sb) {
     return {
       ok: true,
@@ -31,7 +48,7 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
 
   try {
     const { error } = await sb.from('subscribers').insert({
-      email: input.email.toLowerCase(),
+      email: parsed.data.email,
       source: 'web',
     });
 

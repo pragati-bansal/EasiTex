@@ -1,0 +1,156 @@
+import { z } from 'zod';
+import { CATEGORIES, WIRE_CATEGORIES } from './types';
+
+export const uuidSchema = z.string().uuid('Invalid record ID.');
+
+export const slugSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Invalid slug format.');
+
+export const searchQuerySchema = z.string().trim().max(120).default('');
+
+export const inquirySchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Enter a valid email address, such as name@company.com.')
+    .max(254, 'Email address is too long.'),
+  website: z.string().max(200).optional().default(''),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid admin email address.').max(254),
+  password: z.string().min(6, 'Password must be at least 6 characters.').max(256),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.').max(254),
+});
+
+export const sustainabilityInputSchema = z.object({
+  skuName: z.string().trim().max(120).optional().default(''),
+  millName: z.string().trim().max(120).optional().default(''),
+  organicPct: z.coerce.number().finite().min(0).max(100).default(0),
+  recycledPct: z.coerce.number().finite().min(0).max(100).default(0),
+  virginPct: z.coerce.number().finite().min(0).max(100).default(100),
+  renewablePct: z.coerce.number().finite().min(0).max(100).default(0),
+  carbonIntensity: z.coerce.number().finite().min(0.5).max(30).default(6.5),
+  transportMode: z.enum(['sea_rail', 'regional_road', 'air']).default('sea_rail'),
+  waterLiters: z.coerce.number().finite().min(5).max(250).default(75),
+  zldStatus: z.enum(['full_zld', 'partial_etp', 'standard']).default('partial_etp'),
+  certs: z
+    .object({
+      zdhcLevel3: z.boolean().default(false),
+      oekotex100: z.boolean().default(false),
+      euReachPfasFree: z.boolean().default(false),
+      gotsBluesign: z.boolean().default(false),
+    })
+    .default({
+      zdhcLevel3: false,
+      oekotex100: false,
+      euReachPfasFree: false,
+      gotsBluesign: false,
+    }),
+  traceabilityTier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).default(2),
+  socialAudit: z.boolean().default(false),
+});
+
+export const articleInputSchema = z.object({
+  id: uuidSchema.nullable().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(5, 'Headline must be between 5 and 220 characters.')
+    .max(220, 'Headline must be between 5 and 220 characters.'),
+  slug: slugSchema,
+  category: z.enum(CATEGORIES),
+  summary: z
+    .string()
+    .trim()
+    .min(10, 'Editorial summary must be 10 to 500 characters.')
+    .max(500, 'Editorial summary must be 10 to 500 characters.'),
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Add the article body.')
+    .max(200_000, 'Article body exceeds maximum allowed length.'),
+  author_name: z.string().trim().min(1, 'Enter an author or desk name.').max(120),
+  source_attribution: z.string().trim().max(160).nullable().optional(),
+  tags: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+  read_time_minutes: z.coerce.number().int().min(1).max(120),
+  cover_image_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => v === '' || /^https:\/\//i.test(v) || (v.startsWith('/images/') && !v.includes('..')),
+      'Cover image must be an https:// URL or a /images/ path.',
+    )
+    .nullable()
+    .optional(),
+  is_featured: z.boolean().default(false),
+  published: z.boolean().default(false),
+});
+
+export const articlePatchSchema = z
+  .object({
+    id: uuidSchema,
+    published: z.boolean().optional(),
+    is_featured: z.boolean().optional(),
+  })
+  .refine((v) => v.published !== undefined || v.is_featured !== undefined, {
+    message: 'Provide published or is_featured to update.',
+  });
+
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .min(8)
+  .max(500)
+  .refine((raw) => {
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }, 'URL must start with https:// or http://.');
+
+export const rssFeedInputSchema = z.object({
+  id: uuidSchema.nullable().optional(),
+  label: z.string().trim().min(2).max(120),
+  default_source_name: z.string().trim().min(2).max(100),
+  url: httpUrlSchema,
+  is_google_news: z.boolean().default(false),
+  is_active: z.boolean().default(true),
+  skip_keyword_filter: z.boolean().default(false),
+});
+
+export const rssFeedPatchSchema = z.object({
+  id: uuidSchema,
+  is_active: z.boolean(),
+});
+
+export const testFeedSchema = z.object({
+  url: httpUrlSchema,
+  label: z.string().trim().max(120).optional().default('Test Feed'),
+  default_source_name: z.string().trim().max(100).optional().default('External Source'),
+  is_google_news: z.boolean().optional().default(false),
+  skip_keyword_filter: z.boolean().optional().default(false),
+});
+
+export const externalNewsInputSchema = z.object({
+  title: z.string().trim().min(5).max(300),
+  source_name: z.string().trim().min(2).max(120),
+  source_url: httpUrlSchema,
+  category: z.enum(WIRE_CATEGORIES),
+});
+
+export const externalNewsPatchSchema = z.object({
+  id: uuidSchema,
+  is_approved: z.boolean(),
+});

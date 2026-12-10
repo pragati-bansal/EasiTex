@@ -1,4 +1,4 @@
--- EasiTex Platform Schema (Clean Production Schema — Zero Seed/Dummy Data)
+-- EasiTex Platform Schema (Hardened Production Schema — Zero Seed/Dummy Data)
 -- Run in the Supabase SQL Editor.
 
 create extension if not exists pgcrypto;
@@ -9,6 +9,8 @@ create table if not exists public.admins (
   created_at timestamptz not null default now()
 );
 alter table public.admins enable row level security;
+revoke all on public.admins from anon;
+grant select on public.admins to authenticated;
 
 create or replace function public.is_admin()
 returns boolean
@@ -21,7 +23,8 @@ as $$
 $$;
 
 revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to anon, authenticated;
+revoke all on function public.is_admin() from anon;
+grant execute on function public.is_admin() to authenticated;
 
 drop policy if exists "admins can read own row" on public.admins;
 create policy "admins can read own row" on public.admins
@@ -33,11 +36,11 @@ create table if not exists public.easitex_posts (
   title text not null check (char_length(title) between 5 and 220),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 120),
   summary text not null check (char_length(summary) between 10 and 500),
-  content text not null,
+  content text not null check (char_length(content) between 1 and 200000),
   cover_image_url text check (
     cover_image_url is null
     or cover_image_url ~* '^https://'
-    or cover_image_url ~ '^/images/[a-zA-Z0-9._-]+$'
+    or (cover_image_url ~ '^/images/[a-zA-Z0-9._-]+$' and cover_image_url !~ '\.\.')
   ),
   category text not null check (
     category in (
@@ -49,9 +52,9 @@ create table if not exists public.easitex_posts (
       'Technology'
     )
   ),
-  author_name text not null default 'EasiTex Editorial Desk',
-  source_attribution text,
-  tags text[] not null default '{}',
+  author_name text not null default 'EasiTex Editorial Desk' check (char_length(author_name) between 1 and 120),
+  source_attribution text check (source_attribution is null or char_length(source_attribution) <= 160),
+  tags text[] not null default '{}' check (array_length(tags, 1) is null or array_length(tags, 1) <= 20),
   read_time_minutes integer not null default 5 check (read_time_minutes between 1 and 120),
   is_featured boolean not null default false,
   published boolean not null default false,
@@ -66,6 +69,7 @@ create index if not exists easitex_posts_editorial_idx
 create or replace function public.touch_easitex_post()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at := now();
@@ -82,6 +86,7 @@ create trigger easitex_posts_touch
   for each row execute function public.touch_easitex_post();
 
 alter table public.easitex_posts enable row level security;
+revoke insert, update, delete on public.easitex_posts from anon;
 
 drop policy if exists "public reads published easitex_posts" on public.easitex_posts;
 create policy "public reads published easitex_posts" on public.easitex_posts
@@ -115,8 +120,11 @@ create policy "admins delete easitex_posts" on public.easitex_posts
 -- ── Subscribers (email briefing subscriptions) ─────────────────────────
 create table if not exists public.subscribers (
   id uuid primary key default gen_random_uuid(),
-  email text not null check (char_length(email) between 5 and 254),
-  source text not null default 'footer',
+  email text not null check (
+    char_length(email) between 5 and 254
+    and email ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$'
+  ),
+  source text not null default 'footer' check (source in ('web', 'footer', 'newsletter', 'api')),
   created_at timestamptz not null default now()
 );
 
@@ -124,10 +132,16 @@ create unique index if not exists subscribers_email_uq
   on public.subscribers (lower(email));
 
 alter table public.subscribers enable row level security;
+revoke select, update, delete on public.subscribers from anon;
 
 drop policy if exists "anyone can subscribe" on public.subscribers;
 create policy "anyone can subscribe" on public.subscribers
-  for insert to anon, authenticated with check (char_length(email) between 5 and 254);
+  for insert to anon, authenticated
+  with check (
+    char_length(email) between 5 and 254
+    and email ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$'
+    and source in ('web', 'footer', 'newsletter', 'api')
+  );
 
 drop policy if exists "admins read subscribers" on public.subscribers;
 create policy "admins read subscribers" on public.subscribers
@@ -141,8 +155,10 @@ create policy "admins delete subscribers" on public.subscribers
 create table if not exists public.external_news (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(title) between 5 and 300),
-  source_name text not null,
-  source_url text not null unique check (source_url ~* '^https?://'),
+  source_name text not null check (char_length(source_name) between 1 and 120),
+  source_url text not null unique check (
+    source_url ~* '^https?://' and char_length(source_url) between 8 and 500
+  ),
   category text not null check (
     category in ('Regulations', 'Sustainability', 'Certifications', 'Textile Industry')
   ),
@@ -155,6 +171,7 @@ create index if not exists external_news_approved_idx
   on public.external_news (is_approved, published_at desc);
 
 alter table public.external_news enable row level security;
+revoke insert, update, delete on public.external_news from anon;
 
 drop policy if exists "public reads approved external news" on public.external_news;
 create policy "public reads approved external news" on public.external_news
@@ -185,22 +202,31 @@ create policy "admins delete external news" on public.external_news
 -- ── Sustainability & EU Compliance Assessments ─────────────────────────
 create table if not exists public.sustainability_assessments (
   id uuid primary key default gen_random_uuid(),
-  verification_id text not null unique,
-  sku_name text not null,
-  mill_name text not null,
+  verification_id text not null unique check (char_length(verification_id) between 8 and 64),
+  sku_name text not null check (char_length(sku_name) between 1 and 120),
+  mill_name text not null check (char_length(mill_name) between 1 and 120),
   total_score integer not null check (total_score between 0 and 100),
   grade text not null check (grade in ('A', 'B', 'C', 'D')),
-  verdict text not null,
-  payload jsonb not null,
+  verdict text not null check (char_length(verdict) between 1 and 200),
+  payload jsonb not null check (jsonb_typeof(payload) = 'object'),
   created_at timestamptz not null default now()
 );
 
 alter table public.sustainability_assessments enable row level security;
+revoke select, update, delete on public.sustainability_assessments from anon;
 
 drop policy if exists "anyone can submit assessment" on public.sustainability_assessments;
 create policy "anyone can submit assessment" on public.sustainability_assessments
   for insert to anon, authenticated
-  with check (total_score between 0 and 100 and grade in ('A', 'B', 'C', 'D'));
+  with check (
+    char_length(verification_id) between 8 and 64
+    and char_length(sku_name) between 1 and 120
+    and char_length(mill_name) between 1 and 120
+    and total_score between 0 and 100
+    and grade in ('A', 'B', 'C', 'D')
+    and char_length(verdict) between 1 and 200
+    and jsonb_typeof(payload) = 'object'
+  );
 
 drop policy if exists "admins read assessments" on public.sustainability_assessments;
 create policy "admins read assessments" on public.sustainability_assessments
@@ -212,13 +238,13 @@ create table if not exists public.rss_feeds (
   id uuid primary key default gen_random_uuid(),
   label text not null check (char_length(label) between 2 and 120),
   default_source_name text not null check (char_length(default_source_name) between 2 and 100),
-  url text not null unique check (url ~* '^https?://'),
+  url text not null unique check (url ~* '^https?://' and char_length(url) between 8 and 500),
   is_google_news boolean not null default false,
   is_active boolean not null default true,
   skip_keyword_filter boolean not null default false,
   last_synced_at timestamptz,
   last_status text,
-  last_item_count integer not null default 0,
+  last_item_count integer not null default 0 check (last_item_count >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -227,6 +253,11 @@ create index if not exists rss_feeds_active_idx
   on public.rss_feeds (is_active, created_at asc);
 
 alter table public.rss_feeds enable row level security;
+-- Least privilege: anon can read only public active-feed config columns, never operational status/errors.
+revoke all on public.rss_feeds from anon;
+grant select (id, label, default_source_name, url, is_google_news, is_active, skip_keyword_filter, created_at)
+  on public.rss_feeds to anon;
+grant select, insert, update, delete on public.rss_feeds to authenticated;
 
 drop policy if exists "public reads active rss_feeds" on public.rss_feeds;
 create policy "public reads active rss_feeds" on public.rss_feeds

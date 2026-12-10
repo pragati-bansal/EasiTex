@@ -1,14 +1,29 @@
+import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import { readSupabaseEnv, requireAdminRequest } from '@/lib/admin-auth';
+import {
+  readSupabaseEnv,
+  requireAdminRequest,
+  setAdminAuthCookies,
+} from '@/lib/admin-auth';
+import { jsonError, safeErrorMessage } from '@/lib/api-error';
+import { getCorsHeaders } from '@/lib/cors';
+import { checkRateLimit, getClientIp, tooManyRequestsResponse } from '@/lib/rate-limit';
 import { aggregateTextileNews } from '@/lib/rss-aggregator';
 
 export const dynamic = 'force-dynamic';
 
+function timingSafeBearerMatch(authHeader: string | null, secret: string): boolean {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  const provided = Buffer.from(authHeader.slice(7).trim(), 'utf8');
+  const expected = Buffer.from(secret, 'utf8');
+  if (provided.length !== expected.length) return false;
+  return crypto.timingSafeEqual(provided, expected);
+}
+
 async function upsertAggregated(sb: SupabaseClient) {
   const report = await aggregateTextileNews(sb);
 
-  // Best-effort sync status update on configured `rss_feeds` rows
   const nowIso = new Date().toISOString();
   await Promise.allSettled(
     report.feedStatuses
@@ -18,7 +33,7 @@ async function upsertAggregated(sb: SupabaseClient) {
           .from('rss_feeds')
           .update({
             last_synced_at: nowIso,
-            last_status: s.ok ? 'ok' : (s.error ?? 'error').slice(0, 160),
+            last_status: s.ok ? 'ok' : 'sync_error',
             last_item_count: s.itemCount,
           })
           .eq('id', s.id!),
@@ -36,7 +51,7 @@ async function upsertAggregated(sb: SupabaseClient) {
     .select('id');
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error('Database persistence failed');
   }
 
   return {
@@ -45,39 +60,24 @@ async function upsertAggregated(sb: SupabaseClient) {
   };
 }
 
-/** Scheduled Vercel Cron entrypoint (runs via vercel.json). */
+/** Scheduled Vercel Cron entrypoint (runs via vercel.json). Fails closed without CRON_SECRET. */
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`cron-sync:${ip}`, { limit: 10, windowMs: 60 * 1000 });
+  if (!limit.allowed) return tooManyRequestsResponse(limit);
+
   const secret = process.env.CRON_SECRET?.trim();
-  if (secret) {
-    const auth = req.headers.get('authorization');
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
-    }
+  if (!secret) {
+    return jsonError('Cron endpoint is not configured.', 503);
+  }
+
+  if (!timingSafeBearerMatch(req.headers.get('authorization'), secret)) {
+    return jsonError('Unauthorized', 401);
   }
 
   const { url, serviceKey } = readSupabaseEnv();
   if (!url || !serviceKey) {
-    try {
-      const preview = await aggregateTextileNews();
-      return NextResponse.json({
-        ok: true,
-        mode: 'dry-run',
-        message: 'Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for automated cron persistence.',
-        feedsAttempted: preview.feedsAttempted,
-        feedsSucceeded: preview.feedsSucceeded,
-        filteredCount: preview.filteredCount,
-        feedsFailed: preview.feedsFailed,
-      });
-    } catch (err) {
-      return NextResponse.json({
-        ok: true,
-        mode: 'dry-run-fallback',
-        message: err instanceof Error ? err.message : 'Preview aggregation timed out cleanly.',
-        feedsAttempted: 0,
-        feedsSucceeded: 0,
-        filteredCount: 0,
-      });
-    }
+    return jsonError('Supabase service credentials are not configured.', 503);
   }
 
   try {
@@ -92,36 +92,39 @@ export async function GET(req: NextRequest) {
       feedsSucceeded: result.feedsSucceeded,
       filteredCount: result.filteredCount,
       persisted: result.persisted,
-      feedsFailed: result.feedsFailed,
     });
   } catch (err) {
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Cron sync failed' },
-      { status: 500 },
-    );
+    return jsonError(safeErrorMessage(err, 'Cron sync failed.'), 500);
   }
 }
 
 /** Protected Admin on-demand sync triggered from /admin. */
 export async function POST(req: NextRequest) {
+  const corsHeaders = getCorsHeaders(req, 'POST, OPTIONS', true);
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`admin-sync:${ip}`, { limit: 10, windowMs: 60 * 1000 });
+  if (!limit.allowed) return tooManyRequestsResponse(limit, corsHeaders);
+
   const auth = await requireAdminRequest(req);
   if (!auth.ok) return auth.response;
 
   try {
     const result = await upsertAggregated(auth.userClient);
-    return NextResponse.json({
-      ok: true,
-      feedsAttempted: result.feedsAttempted,
-      feedsSucceeded: result.feedsSucceeded,
-      rawCount: result.rawCount,
-      filteredCount: result.filteredCount,
-      persisted: result.persisted,
-      feedsFailed: result.feedsFailed,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Feed sync failed' },
-      { status: 500 },
+    const res = NextResponse.json(
+      {
+        ok: true,
+        feedsAttempted: result.feedsAttempted,
+        feedsSucceeded: result.feedsSucceeded,
+        rawCount: result.rawCount,
+        filteredCount: result.filteredCount,
+        persisted: result.persisted,
+        feedsFailed: result.feedsFailed.map((f) => ({ label: f.label, reason: 'Feed fetch failed' })),
+      },
+      { headers: corsHeaders },
     );
+    if (auth.refreshedSession) setAdminAuthCookies(res, auth.refreshedSession);
+    return res;
+  } catch (err) {
+    return jsonError(safeErrorMessage(err, 'Feed sync failed.'), 500, corsHeaders);
   }
 }

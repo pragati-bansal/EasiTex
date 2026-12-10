@@ -1,60 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
   <rect width="1280" height="720" fill="#F4F1EA"/>
-  <rect x="48" y="48" width="1184" height="624" stroke="#111111" stroke-width="2" fill="#FAF9F6"/>
+  <rect x="48" y="48" width="1184" height="624" stroke="#18181B" stroke-width="2" fill="#FAF9F5"/>
   <line x1="48" y1="116" x2="1232" y2="116" stroke="#D8D4C8" stroke-width="1.5"/>
-  <text x="80" y="90" font-family="Georgia, serif" font-size="22" letter-spacing="3" fill="#14532D">EU ESPR · DIGITAL PRODUCT PASSPORT SCHEMA</text>
-  <text x="1040" y="90" font-family="monospace" font-size="18" fill="#555555">FIG. 01 / 2027</text>
+  <text x="80" y="90" font-family="Georgia, serif" font-size="21" letter-spacing="2.5" fill="#14532D">EU ESPR · DIGITAL PRODUCT PASSPORT SCHEMA</text>
+  <rect x="780" y="66" width="248" height="30" rx="15" fill="#E8F3EA" stroke="#14532D" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="904" y="86" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#14532D">ILLUSTRATIVE SAMPLE SCHEMA</text>
+  <text x="1196" y="90" text-anchor="end" font-family="monospace" font-size="16" fill="#52525B">FIG. 01 / 2027</text>
 
   <!-- Passport Document Frame -->
-  <rect x="110" y="168" width="520" height="440" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
-  <rect x="110" y="168" width="520" height="58" fill="#111111"/>
-  <text x="140" y="205" font-family="Georgia, serif" font-size="22" fill="#FAF9F6">TEXTILE LOT PASSPORT · LOT #IN-TIR-8841</text>
+  <rect x="96" y="158" width="560" height="466" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+  <rect x="96" y="158" width="560" height="54" fill="#18181B"/>
+  <text x="124" y="192" font-family="Georgia, serif" font-size="19" fill="#FAF9F5">TEXTILE LOT PASSPORT · LOT #IN-TIR-8841</text>
 
-  <line x1="140" y1="274" x2="600" y2="274" stroke="#E2E0D8" stroke-width="1.5"/>
-  <text x="140" y="262" font-family="sans-serif" font-size="14" letter-spacing="2" fill="#666666">FIBRE COMPOSITION</text>
-  <text x="410" y="262" font-family="Georgia, serif" font-size="17" fill="#111111">100% Organic Cotton</text>
+  <!-- Illustrative Sub-bar -->
+  <rect x="96" y="212" width="560" height="32" fill="#FAF9F5" stroke="#E4E2DA" stroke-width="1"/>
+  <text x="124" y="232" font-family="sans-serif" font-size="11" font-weight="600" letter-spacing="1.5" fill="#52525B">ILLUSTRATIVE SAMPLE SCHEMA</text>
+  <text x="628" y="232" text-anchor="end" font-family="monospace" font-size="11" fill="#52525B">FORMAT PREVIEW</text>
 
-  <line x1="140" y1="330" x2="600" y2="330" stroke="#E2E0D8" stroke-width="1.5"/>
-  <text x="140" y="318" font-family="sans-serif" font-size="14" letter-spacing="2" fill="#666666">GINNING &amp; SPINNING</text>
-  <text x="410" y="318" font-family="Georgia, serif" font-size="17" fill="#111111">Coimbatore, IN · Tier 2</text>
+  <line x1="124" y1="296" x2="628" y2="296" stroke="#E4E2DA" stroke-width="1.5"/>
+  <text x="124" y="282" font-family="sans-serif" font-size="13" letter-spacing="1.6" fill="#52525B">FIBRE COMPOSITION</text>
+  <text x="628" y="282" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#18181B">100% Organic Cotton</text>
 
-  <line x1="140" y1="386" x2="600" y2="386" stroke="#E2E0D8" stroke-width="1.5"/>
-  <text x="140" y="374" font-family="sans-serif" font-size="14" letter-spacing="2" fill="#666666">CHEMICAL INVENTORY</text>
-  <text x="410" y="374" font-family="Georgia, serif" font-size="17" fill="#14532D">ZDHC MRSL v3.1 Verified</text>
+  <line x1="124" y1="352" x2="628" y2="352" stroke="#E4E2DA" stroke-width="1.5"/>
+  <text x="124" y="338" font-family="sans-serif" font-size="13" letter-spacing="1.6" fill="#52525B">GINNING &amp; SPINNING</text>
+  <text x="628" y="338" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#18181B">Coimbatore, IN · Tier 2</text>
 
-  <line x1="140" y1="442" x2="600" y2="442" stroke="#E2E0D8" stroke-width="1.5"/>
-  <text x="140" y="430" font-family="sans-serif" font-size="14" letter-spacing="2" fill="#666666">CARBON INTENSITY</text>
-  <text x="410" y="430" font-family="Georgia, serif" font-size="17" fill="#111111">4.2 kg CO₂e / kg fabric</text>
+  <line x1="124" y1="408" x2="628" y2="408" stroke="#E4E2DA" stroke-width="1.5"/>
+  <text x="124" y="394" font-family="sans-serif" font-size="13" letter-spacing="1.6" fill="#52525B">CHEMICAL INVENTORY</text>
+  <text x="628" y="394" text-anchor="end" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#14532D">ZDHC MRSL v3.1 Verified</text>
+
+  <line x1="124" y1="464" x2="628" y2="464" stroke="#E4E2DA" stroke-width="1.5"/>
+  <text x="124" y="450" font-family="sans-serif" font-size="13" letter-spacing="1.6" fill="#52525B">CARBON INTENSITY</text>
+  <text x="628" y="450" text-anchor="end" font-family="Georgia, serif" font-size="17" fill="#18181B">4.2 kg CO₂e / kg fabric</text>
 
   <!-- QR / Data Matrix Graphic -->
-  <rect x="140" y="476" width="96" height="96" fill="#FAF9F6" stroke="#111111" stroke-width="1.5"/>
-  <rect x="152" y="488" width="24" height="24" fill="#111111"/>
-  <rect x="200" y="488" width="24" height="24" fill="#111111"/>
-  <rect x="152" y="536" width="24" height="24" fill="#111111"/>
-  <rect x="184" y="520" width="16" height="16" fill="#14532D"/>
-  <rect x="208" y="536" width="16" height="24" fill="#111111"/>
-  <text x="260" y="514" font-family="Georgia, serif" font-size="20" fill="#111111">EU ESPR Traceability Carrier</text>
-  <text x="260" y="544" font-family="sans-serif" font-size="15" fill="#555555">Linked to batch test certificates &amp; customs declarations</text>
+  <rect x="124" y="496" width="92" height="92" fill="#FAF9F5" stroke="#18181B" stroke-width="1.5"/>
+  <rect x="136" y="508" width="22" height="22" fill="#18181B"/>
+  <rect x="182" y="508" width="22" height="22" fill="#18181B"/>
+  <rect x="136" y="554" width="22" height="22" fill="#18181B"/>
+  <rect x="166" y="538" width="16" height="16" fill="#14532D"/>
+  <rect x="190" y="554" width="14" height="22" fill="#18181B"/>
+  <text x="238" y="532" font-family="Georgia, serif" font-size="19" fill="#18181B">EU ESPR Traceability Carrier</text>
+  <text x="238" y="560" font-family="sans-serif" font-size="13.5" fill="#52525B">Linked to batch test certificates &amp; customs declarations</text>
 
   <!-- Right Supply Chain Flow -->
-  <g stroke="#111111" stroke-width="1.5">
-    <rect x="720" y="180" width="440" height="84" fill="#FFFFFF"/>
-    <rect x="720" y="294" width="440" height="84" fill="#FFFFFF"/>
-    <rect x="720" y="408" width="440" height="84" fill="#FFFFFF"/>
-    <rect x="720" y="522" width="440" height="84" fill="#14532D"/>
-    <line x1="940" y1="264" x2="940" y2="294" stroke-dasharray="4 4"/>
-    <line x1="940" y1="378" x2="940" y2="408" stroke-dasharray="4 4"/>
-    <line x1="940" y1="492" x2="940" y2="522" stroke-dasharray="4 4"/>
+  <g stroke="#18181B" stroke-width="1.5">
+    <rect x="704" y="168" width="480" height="86" fill="#FFFFFF"/>
+    <rect x="704" y="286" width="480" height="86" fill="#FFFFFF"/>
+    <rect x="704" y="404" width="480" height="86" fill="#FFFFFF"/>
+    <rect x="704" y="522" width="480" height="86" fill="#14532D" stroke="#14532D"/>
+    <line x1="944" y1="254" x2="944" y2="286" stroke-dasharray="4 4"/>
+    <line x1="944" y1="372" x2="944" y2="404" stroke-dasharray="4 4"/>
+    <line x1="944" y1="490" x2="944" y2="522" stroke-dasharray="4 4"/>
   </g>
-  <text x="748" y="216" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#1E3A8A">STAGE 01 · RAW FIBRE &amp; GINNING</text>
-  <text x="748" y="244" font-family="Georgia, serif" font-size="20" fill="#111111">Bale-level origin &amp; GOTS transaction certificate</text>
+  <text x="730" y="202" font-family="sans-serif" font-size="12" font-weight="600" letter-spacing="1.6" fill="#14532D">STAGE 01 · RAW FIBRE &amp; GINNING</text>
+  <text x="730" y="232" font-family="Georgia, serif" font-size="18" fill="#18181B">Bale-level origin &amp; GOTS transaction certificate</text>
 
-  <text x="748" y="330" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#1E3A8A">STAGE 02 · WET PROCESSING &amp; DYEHOUSE</text>
-  <text x="748" y="358" font-family="Georgia, serif" font-size="20" fill="#111111">ZDHC chemical logs, ETP &amp; ZLD energy metering</text>
+  <text x="730" y="320" font-family="sans-serif" font-size="12" font-weight="600" letter-spacing="1.6" fill="#14532D">STAGE 02 · WET PROCESSING &amp; DYEHOUSE</text>
+  <text x="730" y="350" font-family="Georgia, serif" font-size="18" fill="#18181B">ZDHC chemical logs, ETP &amp; ZLD energy metering</text>
 
-  <text x="748" y="444" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#1E3A8A">STAGE 03 · GARMENTING &amp; EXPORT</text>
-  <text x="748" y="472" font-family="Georgia, serif" font-size="20" fill="#111111">Care label, durability metrics &amp; HS code manifest</text>
+  <text x="730" y="438" font-family="sans-serif" font-size="12" font-weight="600" letter-spacing="1.6" fill="#14532D">STAGE 03 · GARMENTING &amp; EXPORT</text>
+  <text x="730" y="468" font-family="Georgia, serif" font-size="18" fill="#18181B">Care label, durability metrics &amp; HS code manifest</text>
 
-  <text x="748" y="558" font-family="sans-serif" font-size="13" letter-spacing="2" fill="#D1FAE5">EU PORT CLEARANCE · 2027–2028</text>
-  <text x="748" y="586" font-family="Georgia, serif" font-size="20" fill="#FFFFFF">Machine-readable Digital Product Passport</text>
+  <text x="730" y="556" font-family="sans-serif" font-size="12" font-weight="600" letter-spacing="1.6" fill="#B0DEB6">EU PORT CLEARANCE · 2027–2028</text>
+  <text x="730" y="586" font-family="Georgia, serif" font-size="18" fill="#FFFFFF">Machine-readable Digital Product Passport</text>
 </svg>
