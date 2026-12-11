@@ -162,6 +162,7 @@ create table if not exists public.external_news (
   category text not null check (
     category in ('Regulations', 'Sustainability', 'Certifications', 'Textile Industry')
   ),
+  feed_target text not null default 'wire' check (feed_target in ('wire', 'owner')),
   published_at timestamptz not null default now(),
   is_approved boolean not null default true,
   created_at timestamptz not null default now()
@@ -239,6 +240,7 @@ create table if not exists public.rss_feeds (
   label text not null check (char_length(label) between 2 and 120),
   default_source_name text not null check (char_length(default_source_name) between 2 and 100),
   url text not null unique check (url ~* '^https?://' and char_length(url) between 8 and 500),
+  feed_target text not null default 'wire' check (feed_target in ('wire', 'owner')),
   is_google_news boolean not null default false,
   is_active boolean not null default true,
   skip_keyword_filter boolean not null default false,
@@ -255,7 +257,7 @@ create index if not exists rss_feeds_active_idx
 alter table public.rss_feeds enable row level security;
 -- Least privilege: anon can read only public active-feed config columns, never operational status/errors.
 revoke all on public.rss_feeds from anon;
-grant select (id, label, default_source_name, url, is_google_news, is_active, skip_keyword_filter, created_at)
+grant select (id, label, default_source_name, url, feed_target, is_google_news, is_active, skip_keyword_filter, created_at)
   on public.rss_feeds to anon;
 grant select, insert, update, delete on public.rss_feeds to authenticated;
 

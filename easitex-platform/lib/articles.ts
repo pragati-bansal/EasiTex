@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { slugSchema } from './schemas';
 import { getCacheableServerClient, getServerClient } from './supabase';
-import type { Article, Category, ExternalNewsItem } from './types';
+import type { Article, Category, ExternalNewsItem, FeedTarget } from './types';
 
 const LIST_COLUMNS =
   'id, title, slug, summary, cover_image_url, category, author_name, source_attribution, tags, read_time_minutes, is_featured, published, published_at, created_at';
@@ -134,6 +134,7 @@ async function fetchExternalNewsPoolUncached(): Promise<ExternalNewsItem[]> {
           ...row,
           title: cleanTitle,
           source_name: cleanSource,
+          feed_target: row.feed_target === 'owner' ? 'owner' : 'wire',
         });
       }
     });
@@ -148,6 +149,7 @@ async function fetchExternalNewsPoolUncached(): Promise<ExternalNewsItem[]> {
             source_name: item.source_name,
             source_url: item.source_url,
             category: item.category,
+            feed_target: item.feed_target,
             ...(item.image_url ? { image_url: item.image_url } : {}),
             published_at: item.published_at,
             is_approved: true,
@@ -176,15 +178,25 @@ const getExternalNewsPoolCached = unstable_cache(
  * Returns live textile wire items cached for 5 minutes (revalidated immediately on
  * admin sync or manual Refresh), merged with approved Supabase `external_news` rows.
  */
-export async function getExternalNews(limit = 9): Promise<ExternalNewsItem[]> {
+export async function getExternalNews(
+  limit = 9,
+  target: FeedTarget = 'wire',
+): Promise<ExternalNewsItem[]> {
   let pool = await getExternalNewsPoolCached();
   if (pool.length === 0) {
     pool = await fetchExternalNewsPoolUncached();
   }
-  return pool.slice(0, limit);
+  return pool
+    .filter((item) => (item.feed_target ?? 'wire') === target)
+    .slice(0, limit);
+}
+
+/** Returns approved RSS/manual items routed to the EasiTex Owner Feed. */
+export async function getOwnerFeedExternalItems(limit = 50): Promise<ExternalNewsItem[]> {
+  return getExternalNews(limit, 'owner');
 }
 
 /** Alias used by the Homepage live textile intelligence stream. */
 export async function getTextileWireNews(limit = 5) {
-  return getExternalNews(limit);
+  return getExternalNews(limit, 'wire');
 }

@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
     label: data.label,
     default_source_name: data.default_source_name,
     url: data.url,
+    feed_target: data.feed_target,
     is_google_news: data.is_google_news,
     is_active: data.is_active,
     skip_keyword_filter: data.skip_keyword_filter,
@@ -101,9 +102,24 @@ export async function POST(req: NextRequest) {
   };
 
   try {
-    const { error } = data.id
+    let { error } = data.id
       ? await auth.userClient.from('rss_feeds').update(payload).eq('id', data.id)
       : await auth.userClient.from('rss_feeds').insert(payload);
+
+    if (error && error.message?.includes('feed_target')) {
+      if (data.feed_target === 'owner') {
+        return jsonError(
+          'Run supabase/migrations/20261211_feed_target.sql in Supabase SQL Editor to enable Owner Feed routing.',
+          400,
+          corsHeaders,
+        );
+      }
+      const { feed_target: _drop, ...legacyPayload } = payload;
+      const retry = data.id
+        ? await auth.userClient.from('rss_feeds').update(legacyPayload).eq('id', data.id)
+        : await auth.userClient.from('rss_feeds').insert(legacyPayload);
+      error = retry.error;
+    }
 
     if (error) {
       if (error.code === '23505') {
@@ -142,13 +158,28 @@ export async function PATCH(req: NextRequest) {
     return jsonError(parsed.error.issues[0]?.message ?? 'Invalid feed update.', 400, corsHeaders);
   }
 
+  const updateFields: {
+    is_active?: boolean;
+    feed_target?: 'wire' | 'owner';
+    updated_at: string;
+  } = { updated_at: new Date().toISOString() };
+  if (parsed.data.is_active !== undefined) updateFields.is_active = parsed.data.is_active;
+  if (parsed.data.feed_target !== undefined) updateFields.feed_target = parsed.data.feed_target;
+
   try {
     const { error } = await auth.userClient
       .from('rss_feeds')
-      .update({ is_active: parsed.data.is_active, updated_at: new Date().toISOString() })
+      .update(updateFields)
       .eq('id', parsed.data.id);
 
     if (error) {
+      if (error.message?.includes('feed_target')) {
+        return jsonError(
+          'Run supabase/migrations/20261211_feed_target.sql in Supabase SQL Editor to enable Owner Feed routing.',
+          400,
+          corsHeaders,
+        );
+      }
       return jsonError(safeErrorMessage(error, 'Could not update RSS feed.'), 500, corsHeaders);
     }
 

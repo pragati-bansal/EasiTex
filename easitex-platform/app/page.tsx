@@ -3,7 +3,7 @@ import DppPassportPreview from '@/components/DppPassportPreview';
 import DualNewsStream from '@/components/DualNewsStream';
 import HomeHeroShowcase, { type HeroNewsSlide } from '@/components/HomeHeroShowcase';
 import WireImage from '@/components/WireImage';
-import { getPublishedArticles, getTextileWireNews } from '@/lib/articles';
+import { getOwnerFeedExternalItems, getPublishedArticles, getTextileWireNews } from '@/lib/articles';
 import { formatDate, formatTimeAgo } from '@/lib/format';
 import { safeHttpUrl } from '@/lib/safe-url';
 import { decodeHtmlEntities } from '@/lib/sanitize';
@@ -106,11 +106,12 @@ function buildHeroNewsSlides(articles: Article[], wireItems: ExternalNewsItem[])
 }
 
 export default async function HomePage() {
-  const [articles, wireItems] = await Promise.all([
+  const [articles, wireItems, ownerWireItems] = await Promise.all([
     getPublishedArticles(),
     getTextileWireNews(6),
+    getOwnerFeedExternalItems(6),
   ]);
-  const heroNewsSlides = buildHeroNewsSlides(articles, wireItems);
+  const heroNewsSlides = buildHeroNewsSlides(articles, [...ownerWireItems, ...wireItems]);
 
   return (
     <>
@@ -166,7 +167,11 @@ export default async function HomePage() {
             </div>
 
             <div className="flex flex-col lg:col-span-7">
-              <DualNewsStream articles={articles} wireItems={wireItems} />
+              <DualNewsStream
+                articles={articles}
+                wireItems={wireItems}
+                ownerWireItems={ownerWireItems}
+              />
             </div>
           </div>
         </div>

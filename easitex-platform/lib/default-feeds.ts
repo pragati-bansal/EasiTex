@@ -1,8 +1,11 @@
+import type { FeedTarget } from './types';
+
 export interface FeedSource {
   id?: string;
   label: string;
   defaultSourceName: string;
   url: string;
+  feedTarget?: FeedTarget;
   isGoogleNews?: boolean;
   skipKeywordFilter?: boolean;
 }
