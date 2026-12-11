@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import LeadershipSection from '@/components/LeadershipSection';
 
 export const metadata: Metadata = {
   title: 'About EasiTex',
@@ -71,6 +72,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <LeadershipSection surface="ivory" borderClass="border-b border-rule" />
 
       <section className="bg-paper py-12 sm:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">

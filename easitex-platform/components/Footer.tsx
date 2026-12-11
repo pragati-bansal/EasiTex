@@ -56,6 +56,11 @@ export default function Footer() {
                   About
                 </Link>
               </li>
+              <li>
+                <Link href="/faq" className="inline-flex min-h-[40px] items-center hover:text-forest">
+                  FAQ
+                </Link>
+              </li>
             </ul>
           </div>
 
