@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATEGORIES, WIRE_CATEGORIES } from './types';
+import { CATEGORIES, FEED_TARGETS, WIRE_CATEGORIES } from './types';
 
 export const uuidSchema = z.string().uuid('Invalid record ID.');
 
@@ -125,15 +125,21 @@ export const rssFeedInputSchema = z.object({
   label: z.string().trim().min(2).max(120),
   default_source_name: z.string().trim().min(2).max(100),
   url: httpUrlSchema,
+  feed_target: z.enum(FEED_TARGETS).default('wire'),
   is_google_news: z.boolean().default(false),
   is_active: z.boolean().default(true),
   skip_keyword_filter: z.boolean().default(false),
 });
 
-export const rssFeedPatchSchema = z.object({
-  id: uuidSchema,
-  is_active: z.boolean(),
-});
+export const rssFeedPatchSchema = z
+  .object({
+    id: uuidSchema,
+    is_active: z.boolean().optional(),
+    feed_target: z.enum(FEED_TARGETS).optional(),
+  })
+  .refine((v) => v.is_active !== undefined || v.feed_target !== undefined, {
+    message: 'Provide is_active or feed_target to update.',
+  });
 
 export const testFeedSchema = z.object({
   url: httpUrlSchema,
@@ -148,9 +154,15 @@ export const externalNewsInputSchema = z.object({
   source_name: z.string().trim().min(2).max(120),
   source_url: httpUrlSchema,
   category: z.enum(WIRE_CATEGORIES),
+  feed_target: z.enum(FEED_TARGETS).default('wire'),
 });
 
-export const externalNewsPatchSchema = z.object({
-  id: uuidSchema,
-  is_approved: z.boolean(),
-});
+export const externalNewsPatchSchema = z
+  .object({
+    id: uuidSchema,
+    is_approved: z.boolean().optional(),
+    feed_target: z.enum(FEED_TARGETS).optional(),
+  })
+  .refine((v) => v.is_approved !== undefined || v.feed_target !== undefined, {
+    message: 'Provide is_approved or feed_target to update.',
+  });

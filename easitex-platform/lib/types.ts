@@ -49,12 +49,16 @@ export const WIRE_CATEGORIES = [
 
 export type WireCategory = (typeof WIRE_CATEGORIES)[number];
 
+export const FEED_TARGETS = ['wire', 'owner'] as const;
+export type FeedTarget = (typeof FEED_TARGETS)[number];
+
 export interface ExternalNewsItem {
   id: string;
   title: string;
   source_name: string;
   source_url: string;
   category: WireCategory;
+  feed_target?: FeedTarget;
   image_url?: string;
   published_at: string;
   is_approved: boolean;
@@ -66,6 +70,7 @@ export interface RssFeedRecord {
   label: string;
   default_source_name: string;
   url: string;
+  feed_target?: FeedTarget;
   is_google_news: boolean;
   is_active: boolean;
   skip_keyword_filter: boolean;

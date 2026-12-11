@@ -45,10 +45,20 @@ async function upsertAggregated(sb: SupabaseClient) {
   }
 
   const rowsForDb = report.items.map(({ image_url: _omit, ...dbFields }) => dbFields);
-  const { data, error } = await sb
+  let { data, error } = await sb
     .from('external_news')
     .upsert(rowsForDb, { onConflict: 'source_url', ignoreDuplicates: true })
     .select('id');
+
+  if (error && error.message?.includes('feed_target')) {
+    const legacyRows = rowsForDb.map(({ feed_target: _drop, ...rest }) => rest);
+    const retry = await sb
+      .from('external_news')
+      .upsert(legacyRows, { onConflict: 'source_url', ignoreDuplicates: true })
+      .select('id');
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     throw new Error('Database persistence failed');

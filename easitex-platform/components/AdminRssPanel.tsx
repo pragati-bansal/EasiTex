@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import {
   WIRE_CATEGORIES,
   type ExternalNewsItem,
+  type FeedTarget,
   type RssFeedRecord,
   type WireCategory,
 } from '@/lib/types';
@@ -16,6 +17,7 @@ type FeedDraft = {
   label: string;
   default_source_name: string;
   url: string;
+  feed_target: FeedTarget;
   is_google_news: boolean;
   is_active: boolean;
   skip_keyword_filter: boolean;
@@ -26,6 +28,7 @@ const EMPTY_FEED: FeedDraft = {
   label: '',
   default_source_name: '',
   url: '',
+  feed_target: 'wire',
   is_google_news: false,
   is_active: true,
   skip_keyword_filter: false,
@@ -36,6 +39,7 @@ type WireDraft = {
   source_name: string;
   source_url: string;
   category: WireCategory;
+  feed_target: FeedTarget;
 };
 
 const EMPTY_WIRE: WireDraft = {
@@ -43,6 +47,7 @@ const EMPTY_WIRE: WireDraft = {
   source_name: '',
   source_url: '',
   category: 'Regulations',
+  feed_target: 'wire',
 };
 
 const fieldCls =
@@ -97,6 +102,7 @@ export default function AdminRssPanel({
       label: feedDraft.label.trim(),
       default_source_name: feedDraft.default_source_name.trim(),
       url: feedDraft.url.trim(),
+      feed_target: feedDraft.feed_target,
       is_google_news: feedDraft.is_google_news,
       is_active: feedDraft.is_active,
       skip_keyword_filter: feedDraft.skip_keyword_filter,
@@ -270,6 +276,7 @@ export default function AdminRssPanel({
       label: feed.label,
       default_source_name: feed.default_source_name,
       url: feed.url,
+      feed_target: feed.feed_target === 'owner' ? 'owner' : 'wire',
       is_google_news: feed.is_google_news,
       is_active: feed.is_active,
       skip_keyword_filter: feed.skip_keyword_filter,
@@ -277,6 +284,33 @@ export default function AdminRssPanel({
     setFeedErrors({});
     setTestPreview(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function toggleFeedTarget(feed: RssFeedRecord) {
+    const nextTarget: FeedTarget = feed.feed_target === 'owner' ? 'wire' : 'owner';
+    try {
+      const res = await fetch('/api/admin/feeds', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: feed.id, feed_target: nextTarget }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not move feed.' });
+      } else {
+        onNotice({
+          ok: true,
+          text:
+            nextTarget === 'owner'
+              ? `Routed "${feed.label}" to EasiTex Owner Feed.`
+              : `Routed "${feed.label}" to Inbound Live Wire.`,
+        });
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not update feed destination.' });
+    }
   }
 
   async function addManualWireItem(e: FormEvent) {
@@ -304,6 +338,7 @@ export default function AdminRssPanel({
           source_name,
           source_url,
           category: wireDraft.category,
+          feed_target: wireDraft.feed_target,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
@@ -341,6 +376,26 @@ export default function AdminRssPanel({
       }
     } catch {
       onNotice({ ok: false, text: 'Could not update wire item.' });
+    }
+  }
+
+  async function toggleWireTarget(item: ExternalNewsItem) {
+    const nextTarget: FeedTarget = item.feed_target === 'owner' ? 'wire' : 'owner';
+    try {
+      const res = await fetch('/api/admin/wire', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, feed_target: nextTarget }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        onNotice({ ok: false, text: json.error ?? 'Could not move dispatch.' });
+      } else {
+        await onReload();
+        router.refresh();
+      }
+    } catch {
+      onNotice({ ok: false, text: 'Could not move dispatch.' });
     }
   }
 
@@ -471,19 +526,41 @@ export default function AdminRssPanel({
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="rss-url" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
-                  RSS / Atom XML URL
-                </label>
-                <input
-                  id="rss-url"
-                  type="url"
-                  value={feedDraft.url}
-                  placeholder="https://example.com/feed.xml"
-                  className={`${fieldCls} font-mono text-xs`}
-                  onChange={(e) => setFeedDraft((d) => ({ ...d, url: e.target.value }))}
-                />
-                {feedErrors.url && <p className="mt-1 text-xs text-red-700">{feedErrors.url}</p>}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label htmlFor="rss-url" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                    RSS / Atom XML URL
+                  </label>
+                  <input
+                    id="rss-url"
+                    type="url"
+                    value={feedDraft.url}
+                    placeholder="https://example.com/feed.xml"
+                    className={`${fieldCls} font-mono text-xs`}
+                    onChange={(e) => setFeedDraft((d) => ({ ...d, url: e.target.value }))}
+                  />
+                  {feedErrors.url && <p className="mt-1 text-xs text-red-700">{feedErrors.url}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="rss-target" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                    Site Placement
+                  </label>
+                  <select
+                    id="rss-target"
+                    value={feedDraft.feed_target}
+                    onChange={(e) =>
+                      setFeedDraft((d) => ({
+                        ...d,
+                        feed_target: e.target.value === 'owner' ? 'owner' : 'wire',
+                      }))
+                    }
+                    className={fieldCls}
+                  >
+                    <option value="wire">01 · Inbound Live Wire</option>
+                    <option value="owner">02 · EasiTex Owner Feed</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-6 border-t border-rule pt-3 text-xs font-medium text-ink">
@@ -589,6 +666,15 @@ export default function AdminRssPanel({
                       >
                         {feed.is_active ? 'Active' : 'Paused'}
                       </span>
+                      <span
+                        className={`border px-2 py-0.5 ${
+                          feed.feed_target === 'owner'
+                            ? 'border-forest bg-forest text-white'
+                            : 'border-rule bg-ivory text-charcoal'
+                        }`}
+                      >
+                        {feed.feed_target === 'owner' ? '02 · Owner Feed' : '01 · Live Wire'}
+                      </span>
                       {feed.is_google_news && (
                         <span className="border border-rule bg-ivory px-2 py-0.5 text-charcoal">
                           Google News
@@ -626,6 +712,13 @@ export default function AdminRssPanel({
                       className="border border-rule px-3 py-1.5 text-charcoal hover:border-ink"
                     >
                       Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleFeedTarget(feed)}
+                      className="border border-rule px-3 py-1.5 text-charcoal hover:border-ink"
+                    >
+                      {feed.feed_target === 'owner' ? 'Move to Live Wire' : 'Move to Owner Feed'}
                     </button>
                     <button
                       type="button"
@@ -720,7 +813,7 @@ export default function AdminRssPanel({
                 ))}
               </select>
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="mw-url" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
                 Article URL (https://...)
               </label>
@@ -732,6 +825,25 @@ export default function AdminRssPanel({
                 placeholder="https://ec.europa.eu/..."
                 className={fieldCls}
               />
+            </div>
+            <div>
+              <label htmlFor="mw-target" className="mb-1 block text-xs font-semibold tracking-micro uppercase text-charcoal">
+                Site Placement
+              </label>
+              <select
+                id="mw-target"
+                value={wireDraft.feed_target}
+                onChange={(e) =>
+                  setWireDraft((w) => ({
+                    ...w,
+                    feed_target: e.target.value === 'owner' ? 'owner' : 'wire',
+                  }))
+                }
+                className={fieldCls}
+              >
+                <option value="wire">01 · Inbound Live Wire</option>
+                <option value="owner">02 · EasiTex Owner Feed</option>
+              </select>
             </div>
             <div className="sm:col-span-2">
               <button
@@ -759,7 +871,7 @@ export default function AdminRssPanel({
             >
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-semibold tracking-micro uppercase text-forest">
-                  {item.category} · {item.source_name} · {formatDate(item.published_at)} ·{' '}
+                  {item.feed_target === 'owner' ? '02 · Owner Feed' : '01 · Live Wire'} · {item.category} · {item.source_name} · {formatDate(item.published_at)} ·{' '}
                   <span className={item.is_approved ? 'text-forest' : 'text-muted'}>
                     {item.is_approved ? 'Visible' : 'Hidden'}
                   </span>
@@ -774,6 +886,13 @@ export default function AdminRssPanel({
                 </a>
               </div>
               <div className="flex gap-2 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => toggleWireTarget(item)}
+                  className="border border-rule px-3 py-1.5 text-charcoal hover:border-ink"
+                >
+                  {item.feed_target === 'owner' ? 'To Live Wire' : 'To Owner Feed'}
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleWireApproval(item)}

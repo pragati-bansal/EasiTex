@@ -6,6 +6,9 @@ import ArticleCard from '@/components/ArticleCard';
 import CopyRssButton from '@/components/CopyRssButton';
 import ExternalNewsWire from '@/components/ExternalNewsWire';
 import LiveWireControls from '@/components/LiveWireControls';
+import { formatTimeAgo } from '@/lib/format';
+import { safeHttpUrl } from '@/lib/safe-url';
+import { decodeHtmlEntities } from '@/lib/sanitize';
 import type { Article, ExternalNewsItem } from '@/lib/types';
 
 type SelectedFeed = 'wire' | 'owner';
@@ -13,11 +16,13 @@ type SelectedFeed = 'wire' | 'owner';
 export default function KnowledgeHubWorkspace({
   articles,
   wireItems,
+  ownerWireItems = [],
   initialQuery = '',
   initialFeed = 'wire',
 }: {
   articles: Article[];
   wireItems: ExternalNewsItem[];
+  ownerWireItems?: ExternalNewsItem[];
   initialQuery?: string;
   initialFeed?: SelectedFeed;
 }) {
@@ -137,7 +142,7 @@ export default function KnowledgeHubWorkspace({
                     02 · Owner-Published Feed
                   </p>
                   <span className="border border-rule bg-ivory px-2.5 py-0.5 text-[10px] font-semibold tracking-micro uppercase text-muted">
-                    {articles.length} Owner Dispatches
+                    {articles.length + ownerWireItems.length} Owner Dispatches
                   </span>
                 </div>
                 <h3 className="mt-2 font-serif text-2xl font-bold text-ink">
@@ -188,13 +193,13 @@ export default function KnowledgeHubWorkspace({
                   />
                 </div>
 
-                {articles.length === 0 ? (
+                {articles.length === 0 && ownerWireItems.length === 0 ? (
                   <div className="mt-8 border border-rule bg-paper px-6 py-10 text-center">
                     <p className="font-serif text-xl font-semibold text-ink">
                       No owner dispatches published yet.
                     </p>
                     <p className="mt-2 text-sm text-muted">
-                      Articles published by the EasiTex owner appear here automatically.
+                      Articles published by the EasiTex owner—or RSS feeds routed to the Owner Feed in /admin—appear here automatically.
                     </p>
                   </div>
                 ) : (
@@ -202,6 +207,46 @@ export default function KnowledgeHubWorkspace({
                     {articles.map((article) => (
                       <ArticleCard key={article.id} article={article} />
                     ))}
+                    {ownerWireItems.map((item) => {
+                      const href = safeHttpUrl(item.source_url);
+                      if (!href) return null;
+                      const cleanTitle = decodeHtmlEntities(item.title);
+                      const cleanSource = decodeHtmlEntities(item.source_name);
+                      return (
+                        <article
+                          key={`owner-wire-${item.id}`}
+                          className="group flex h-full flex-col border border-rule border-l-2 border-l-forest bg-paper p-6 transition-colors hover:border-forest"
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-micro uppercase">
+                            <span className="border border-forest/30 bg-sagemist px-2.5 py-0.5 text-forest">
+                              OWNER FEED · {cleanSource}
+                            </span>
+                            <span className="text-muted">
+                              {item.category} ·{' '}
+                              <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
+                            </span>
+                          </div>
+                          <h3 className="mt-3 font-serif text-xl font-bold leading-snug tracking-editorial text-ink">
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="transition-colors group-hover:text-forest"
+                            >
+                              {cleanTitle}
+                            </a>
+                          </h3>
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-auto inline-flex min-h-[36px] items-center pt-4 text-[11px] font-bold tracking-micro uppercase text-forest hover:underline"
+                          >
+                            Read on Source ↗
+                          </a>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </div>

@@ -6,7 +6,7 @@ import { TEXTILE_FEEDS, type FeedSource } from './default-feeds';
 import { safeHttpUrl } from './safe-url';
 import { sanitizeText } from './sanitize';
 import { getCacheableServerClient } from './supabase';
-import type { RssFeedRecord, WireCategory } from './types';
+import type { FeedTarget, RssFeedRecord, WireCategory } from './types';
 
 export { TEXTILE_FEEDS, type FeedSource };
 
@@ -62,6 +62,7 @@ export interface AggregatedExternalNews {
   source_name: string;
   source_url: string;
   category: WireCategory;
+  feed_target: FeedTarget;
   image_url?: string;
   published_at: string;
   is_approved: boolean;
@@ -90,11 +91,22 @@ async function fetchActiveFeedSourcesUncached(client?: SupabaseClient | null): P
   try {
     const sb = client ?? getCacheableServerClient();
     if (!sb) return TEXTILE_FEEDS;
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from('rss_feeds')
-      .select('id, label, default_source_name, url, is_google_news, is_active, skip_keyword_filter')
+      .select('id, label, default_source_name, url, feed_target, is_google_news, is_active, skip_keyword_filter')
       .eq('is_active', true)
       .order('created_at', { ascending: true });
+
+    if (error && error.message?.includes('feed_target')) {
+      const legacy = await sb
+        .from('rss_feeds')
+        .select('id, label, default_source_name, url, is_google_news, is_active, skip_keyword_filter')
+        .eq('is_active', true)
+        .order('created_at', { ascending: true });
+      data = (legacy.data ?? []).map((r) => ({ ...r, feed_target: 'wire' as FeedTarget }));
+      error = legacy.error;
+    }
+
     if (error || !data || data.length === 0) {
       return TEXTILE_FEEDS;
     }
@@ -103,6 +115,7 @@ async function fetchActiveFeedSourcesUncached(client?: SupabaseClient | null): P
       label: row.label,
       defaultSourceName: row.default_source_name,
       url: row.url,
+      feedTarget: row.feed_target === 'owner' ? 'owner' : 'wire',
       isGoogleNews: row.is_google_news,
       skipKeywordFilter: row.skip_keyword_filter,
     }));
@@ -347,6 +360,7 @@ export async function fetchSingleFeed(feed: FeedSource): Promise<AggregatedExter
         source_name: source,
         source_url: url,
         category,
+        feed_target: feed.feedTarget === 'owner' ? 'owner' : 'wire',
         ...(image_url ? { image_url } : {}),
         published_at,
         is_approved: true,

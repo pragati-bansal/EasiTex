@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import KnowledgeHubWorkspace from '@/components/KnowledgeHubWorkspace';
-import { getExternalNews, getPublishedArticles } from '@/lib/articles';
+import { getExternalNews, getOwnerFeedExternalItems, getPublishedArticles } from '@/lib/articles';
 import { searchQuerySchema } from '@/lib/schemas';
 
 export const dynamic = 'force-dynamic';
@@ -17,9 +17,10 @@ export default async function KnowledgeHubPage({
 }: {
   searchParams?: { q?: string; feed?: string };
 }) {
-  const [articles, wireItems] = await Promise.all([
+  const [articles, wireItems, ownerWireItems] = await Promise.all([
     getPublishedArticles(),
     getExternalNews(12),
+    getOwnerFeedExternalItems(30),
   ]);
   const rawQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
   const parsedQuery = searchQuerySchema.safeParse(rawQuery);
@@ -30,6 +31,7 @@ export default async function KnowledgeHubPage({
     <KnowledgeHubWorkspace
       articles={articles}
       wireItems={wireItems}
+      ownerWireItems={ownerWireItems}
       initialQuery={initialQuery}
       initialFeed={initialFeed}
     />

@@ -34,14 +34,18 @@ function decodeClientEntities(text: string): string {
 export default function DualNewsStream({
   articles,
   wireItems,
+  ownerWireItems = [],
 }: {
   articles: Article[];
   wireItems: ExternalNewsItem[];
+  ownerWireItems?: ExternalNewsItem[];
 }) {
   const [tab, setTab] = useState<FeedTab>('all');
 
   const entries = useMemo(() => {
-    const orig = articles.slice(0, 5).map((article) => ({ kind: 'original' as const, article }));
+    const origArticles = articles.map((article) => ({ kind: 'original' as const, article }));
+    const origWire = ownerWireItems.map((wire) => ({ kind: 'owner-wire' as const, wire }));
+    const orig = [...origArticles, ...origWire].slice(0, 5);
     const ext = wireItems.slice(0, 6).map((wire) => ({ kind: 'wire' as const, wire }));
 
     if (tab === 'original') return orig;
@@ -50,15 +54,18 @@ export default function DualNewsStream({
     if (orig.length === 0) return ext.slice(0, 5);
     if (ext.length === 0) return orig.slice(0, 5);
 
-    const combined: ({ kind: 'original'; article: Article } | { kind: 'wire'; wire: ExternalNewsItem })[] =
-      [];
+    const combined: (
+      | { kind: 'original'; article: Article }
+      | { kind: 'owner-wire'; wire: ExternalNewsItem }
+      | { kind: 'wire'; wire: ExternalNewsItem }
+    )[] = [];
     const maxPairs = Math.max(Math.min(3, orig.length), Math.min(3, ext.length));
     for (let i = 0; i < maxPairs; i++) {
       if (orig[i]) combined.push(orig[i]);
       if (ext[i]) combined.push(ext[i]);
     }
     return combined;
-  }, [articles, wireItems, tab]);
+  }, [articles, ownerWireItems, wireItems, tab]);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -155,11 +162,23 @@ export default function DualNewsStream({
           if (!href) return null;
           const cleanTitle = decodeClientEntities(item.title);
           const cleanSource = decodeClientEntities(item.source_name);
+          const isOwnerWire = entry.kind === 'owner-wire';
 
           return (
-            <article key={`wire-${item.id}`} className="py-4 first:pt-4 last:pb-0 sm:py-5">
+            <article
+              key={`${entry.kind}-${item.id}`}
+              className={
+                isOwnerWire
+                  ? 'border-l-2 border-l-[#2D5A3C] py-4 pl-4 first:pt-4 last:pb-0 sm:py-5'
+                  : 'py-4 first:pt-4 last:pb-0 sm:py-5'
+              }
+            >
               <p className="text-[10px] tracking-micro uppercase text-muted">
-                <span className="font-semibold text-charcoal">{cleanSource}</span>
+                {isOwnerWire ? (
+                  <span className="font-bold text-[#14532D]">EASITEX OWNER FEED · {cleanSource}</span>
+                ) : (
+                  <span className="font-semibold text-charcoal">{cleanSource}</span>
+                )}
                 {' · '}
                 <time dateTime={item.published_at}>{formatTimeAgo(item.published_at)}</time>
               </p>

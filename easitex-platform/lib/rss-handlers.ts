@@ -1,7 +1,7 @@
-import { getExternalNews, getPublishedArticles } from './articles';
+import { getExternalNews, getOwnerFeedExternalItems, getPublishedArticles } from './articles';
 import { createCorsPreflightResponse, getCorsHeaders } from './cors';
 import { checkRateLimit, getClientIp, rateLimitHeaders } from './rate-limit';
-import { buildRss, buildWireRss } from './rss';
+import { buildOutboundRss, buildWireRss } from './rss';
 import { buildUnifiedFeedItems, renderRssFeedHtml } from './rss-html';
 import { SEED_ARTICLES, SEED_EXTERNAL_NEWS } from './seed';
 import { SITE } from './site';
@@ -68,8 +68,12 @@ export async function createOutboundRssResponse(
   if (limited) return limited;
 
   let articles = SEED_ARTICLES.filter((a) => a.published).slice(0, 20);
+  let ownerWireItems = SEED_EXTERNAL_NEWS.filter((item) => item.feed_target === 'owner');
   try {
-    articles = await getPublishedArticles(20);
+    [articles, ownerWireItems] = await Promise.all([
+      getPublishedArticles(20),
+      getOwnerFeedExternalItems(30),
+    ]);
   } catch (err) {
     console.error(`${selfPath} fallback activated:`, err instanceof Error ? err.message : err);
   }
@@ -79,9 +83,9 @@ export async function createOutboundRssResponse(
       badge: '02 · Owner Editorial Feed · RSS 2.0',
       title: `${SITE.name} — Owner Editorial & Compliance Feed`,
       description:
-        'Original sustainability insights, compliance briefs, and updates published directly by the EasiTex owner.',
+        'Original sustainability insights, compliance briefs, and owner-curated dispatches from EasiTex.',
       selfPath,
-      items: buildUnifiedFeedItems(articles, []),
+      items: buildUnifiedFeedItems(articles, ownerWireItems),
     });
     return new Response(html, {
       headers: {
@@ -91,7 +95,7 @@ export async function createOutboundRssResponse(
     });
   }
 
-  return new Response(buildRss(articles, selfPath), {
+  return new Response(buildOutboundRss(articles, ownerWireItems, selfPath), {
     headers: {
       ...BASE_FEED_HEADERS,
       ...getCorsHeaders(req, 'GET, HEAD, OPTIONS'),
