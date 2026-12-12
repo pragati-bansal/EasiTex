@@ -18,8 +18,8 @@ const LEADERS: LeaderProfile[] = [
   },
   {
     name: 'Yejoor Chawla',
-    role: 'Founder',
-    bio: 'Founder of EasiTex Pvt Ltd, Yejoor Chawla is a graduate of BITS Pilani, Class of 2023, and is currently pursuing his master’s degree.',
+    role: 'Co-Founder',
+    bio: 'Co-Founder of EasiTex Pvt Ltd, Yejoor Chawla graduated from BITS Pilani in 2023 and subsequently completed his Master’s degree from a Central Government Research Institute. He is currently pursuing his PhD and remains deeply committed to research and development, driven by a vision to create meaningful and lasting impact on society and the planet.',
     imageSrc: '/images/leader-yejoor-chawla.jpg',
     imageClass: 'h-full w-full object-cover object-top',
   },
